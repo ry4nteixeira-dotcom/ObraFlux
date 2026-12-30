@@ -1,0 +1,47 @@
+@import '../../../../docs/telas/prototipos/contas.css';
+@import '../../../../docs/telas/prototipos/painel.css';
+
+/* a contagem e a escolha do que vem primeiro, na mesma linha */
+.focus-top {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-4);
+}
+
+.focus-top .focus-count {
+  margin-bottom: 0;
+}
+
+/* da linha do painel até a obra, a trena é a mesma (MOTION_GUIDELINES §3) */
+.focus .ruler-scale {
+  view-transition-name: trena;
+}
+
+.calm-more {
+  margin-top: var(--space-4);
+}
+
+.due-none,
+.due-all {
+  padding-block: var(--space-3);
+}
+
+/* só um dos lados, ou nada em dia: a folha não deixa um buraco */
+.panel-columns > :only-child,
+.panel-columns > .cash-sheet:first-child {
+  grid-column: 1 / -1;
+}
+
+.panel-columns > .cash-sheet:first-child {
+  max-width: 34rem;
+}
+
+@media (max-width: 47.99rem) {
+  .focus-top .choice {
+    width: 100%;
+  }
+}

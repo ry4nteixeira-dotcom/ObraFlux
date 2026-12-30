@@ -1,0 +1,82 @@
+/*
+ * Só dos protótipos: a barra que troca de composição, de situação e de papel, e a troca de tela
+ * entre páginas. Nada daqui vai para a interface de verdade.
+ */
+@view-transition {
+  navigation: auto;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.proto {
+  --focus-color: var(--color-on-frame);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--target-min);
+  padding-inline: var(--space-5);
+  background: var(--color-text);
+  color: var(--color-on-frame);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  view-transition-name: prototipo;
+}
+
+.proto p {
+  font-weight: 600;
+}
+
+.proto > a,
+.proto > button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.proto > :last-child {
+  margin-left: auto;
+}
+
+/* as situações ficam num menu, para a barra ocupar uma linha só também no celular */
+.proto-states {
+  position: fixed;
+  inset: calc(var(--target-min) + var(--space-1)) auto auto var(--space-4);
+  width: min(20rem, calc(100vw - 2 * var(--space-4)));
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-float);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+}
+
+.proto-states:popover-open {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (max-width: 47.99rem) {
+  .proto {
+    gap: var(--space-3);
+    padding-inline: var(--space-4);
+  }
+}
+
+@media print {
+  .proto {
+    display: none;
+  }
+}

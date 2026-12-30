@@ -1,0 +1,571 @@
+/*
+ * A Régua (DESIGN_SYSTEM §1), desenhada como uma trena: a fita amarela vai do gancho, no zero, até
+ * onde o serviço chegou; o risco de lápis marca o custo comprometido; a hachura é o que o custo
+ * andou na frente. As alturas vêm do ruler.js, que desenha os traços.
+ */
+.ruler {
+  --ruler-ink: var(--color-cost);
+  --ruler-hatch: var(--color-chalk);
+  --ruler-end: var(--color-text);
+
+  container-type: inline-size;
+  /* a folga lateral guarda o gancho e a metade da seta que passa das pontas */
+  padding: 0 var(--space-2);
+  /* a fita e a seta deslizam em caixas da largura da escala, que não podem alargar a página */
+  overflow-x: clip;
+}
+
+.on-frame .ruler {
+  --ruler-ink: var(--color-on-frame);
+  --ruler-hatch: var(--color-on-frame-line);
+  --ruler-end: var(--color-on-frame);
+}
+
+.ruler-over {
+  --ruler-ink: var(--color-danger);
+  --ruler-hatch: var(--color-danger);
+}
+
+.ruler-scale {
+  position: relative;
+  height: calc(var(--ruler-tape) + var(--ruler-arrow));
+  margin-top: var(--space-1);
+}
+
+.ruler-scale svg {
+  display: block;
+  overflow: visible;
+}
+
+.ruler-chalk,
+.ruler-end,
+.ruler-tape svg,
+.ruler-excess svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ruler-chalk,
+.ruler-end,
+.ruler-tape,
+.ruler-excess,
+.ruler-slide {
+  position: absolute;
+  inset: 0;
+}
+
+/* linha de giz */
+.ruler-chalk line {
+  stroke: var(--color-chalk);
+  stroke-width: 2;
+}
+
+.ruler-chalk .ruler-tick {
+  stroke-width: 1;
+}
+
+.on-frame .ruler-chalk line {
+  stroke: var(--color-on-frame-line);
+}
+
+.ruler-ghost,
+.ruler-numeral {
+  font-size: 13px;
+  font-stretch: var(--width-tape);
+  text-anchor: end;
+}
+
+.ruler-ghost {
+  fill: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.on-frame .ruler-ghost {
+  fill: var(--color-on-frame-muted);
+}
+
+.ruler-covered {
+  visibility: hidden;
+}
+
+.ruler-end {
+  top: -4px;
+  height: calc(var(--ruler-tape) + 8px);
+}
+
+.ruler-end line {
+  stroke: var(--ruler-end);
+  stroke-width: 2;
+}
+
+/* fita */
+.ruler-tape,
+.ruler-excess {
+  bottom: auto;
+  height: var(--ruler-tape);
+}
+
+.ruler-tape {
+  border-bottom: 2px solid var(--color-tape-edge);
+  background: var(--color-tape);
+}
+
+.ruler-tape line {
+  stroke: var(--color-on-tape);
+  stroke-width: 1;
+}
+
+.ruler-tape .ruler-ten {
+  stroke-width: 1.5;
+}
+
+.ruler-numeral {
+  fill: var(--color-on-tape);
+  font-weight: 700;
+}
+
+.ruler-hook {
+  position: absolute;
+  top: -3px;
+  left: -5px;
+  width: 5px;
+  height: calc(var(--ruler-tape) + 10px);
+  border-radius: 1px 0 0 1px;
+  background: var(--color-steel);
+}
+
+.on-frame .ruler-hook {
+  background: var(--color-on-frame-line);
+}
+
+/* boca da trena: o fim da fita, que é a leitura */
+.ruler-lip i {
+  position: absolute;
+  top: -4px;
+  left: -2px;
+  width: 4px;
+  height: calc(var(--ruler-tape) + 8px);
+  border-radius: 1px;
+  background: var(--color-on-tape);
+}
+
+/* custo na frente do serviço */
+.ruler-excess {
+  background: var(--color-surface);
+}
+
+.on-frame .ruler-excess {
+  background: var(--color-frame);
+}
+
+.ruler-over .ruler-excess {
+  background: var(--color-danger-soft);
+}
+
+.ruler-excess line {
+  stroke: var(--ruler-hatch);
+  stroke-width: 2;
+}
+
+.ruler-cost svg {
+  position: absolute;
+  left: -8px;
+}
+
+.ruler-cost line {
+  stroke: var(--ruler-ink);
+  stroke-width: 2.5;
+}
+
+.ruler-cost path {
+  fill: var(--ruler-ink);
+}
+
+/* sobre o amarelo, só a tinta aparece, mesmo na moldura */
+.ruler-behind .ruler-tip line {
+  stroke: var(--color-on-tape);
+}
+
+.ruler-cut {
+  position: absolute;
+  top: -4px;
+  right: 6px;
+  fill: none;
+  stroke: var(--ruler-end);
+  stroke-width: 2;
+}
+
+.ruler-empty .ruler-tape,
+.ruler-empty .ruler-lip,
+.ruler-no-cost .ruler-cost,
+.ruler-scale .ruler-cut {
+  visibility: hidden;
+}
+
+.ruler-cropped .ruler-cut {
+  visibility: visible;
+}
+
+/* depois de informar o progresso, a trena vai do valor antigo ao novo (MOTION_GUIDELINES §3) */
+.ruler-tape,
+.ruler-excess {
+  transition: clip-path var(--dur-panel) var(--ease-out);
+}
+
+.ruler-slide {
+  pointer-events: none;
+  transition: transform var(--dur-panel) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruler-tape,
+  .ruler-excess,
+  .ruler-slide {
+    transition: none;
+  }
+}
+
+/*
+ * Ao abrir a tela, a trena é puxada do gancho até a leitura e leva o corpo dela junto; quando ela
+ * está quase parando, a hachura sai da boca e o risco do custo é traçado de cima para baixo. Só o
+ * desenho se move: nomes, valores e frases já estão no lugar. Vale uma vez por tela.
+ */
+.ruler-pulling {
+  --pull: var(--dur-tape-row);
+}
+
+.ruler-pulling[data-layout='hero'] {
+  --pull: var(--dur-tape);
+}
+
+.ruler-pulling :is(.ruler-tape, .ruler-lip, .ruler-read-done) {
+  animation: ruler-tape var(--pull) var(--ease-out) var(--pull-delay, 0ms) backwards;
+}
+
+.ruler-pulling .ruler-lip {
+  animation-name: ruler-lip;
+}
+
+.ruler-pulling .ruler-read-done {
+  animation-name: ruler-body;
+}
+
+.ruler-pulling :is(.ruler-excess, .ruler-cost) {
+  animation: ruler-tape calc(var(--pull) * 0.6) var(--ease-out)
+    calc(var(--pull-delay, 0ms) + var(--pull) * 0.45) backwards;
+}
+
+.ruler-pulling .ruler-cost {
+  animation-name: ruler-mark;
+}
+
+/* os números de giz só somem quando a fita ou a hachura chega em cima deles */
+.ruler-pulling .ruler-ghost.ruler-covered {
+  animation: ruler-ghost calc(var(--pull) * 0.45) linear var(--pull-delay, 0ms) backwards;
+}
+
+@keyframes ruler-tape {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes ruler-lip {
+  from {
+    transform: translateX(0);
+  }
+}
+
+/* a leitura anda presa à boca: 1cqw é 1% da largura da escala */
+@keyframes ruler-body {
+  from {
+    transform: translateX(calc(var(--ruler-at) * -1cqw));
+  }
+}
+
+@keyframes ruler-mark {
+  from {
+    clip-path: inset(0 0 100% -8px);
+  }
+
+  to {
+    clip-path: inset(0 0 0 -8px);
+  }
+}
+
+@keyframes ruler-ghost {
+  from {
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruler-pulling :is(.ruler-scale > *, .ruler-read, .ruler-ghost.ruler-covered) {
+    animation: none;
+  }
+}
+
+/* em alto contraste o sistema apaga os fundos: a trena leva as cores e o fundo dela */
+@media (forced-colors: active) {
+  .ruler-scale,
+  .ruler-key-done,
+  .ruler-key-cost {
+    forced-color-adjust: none;
+  }
+
+  .ruler-scale {
+    background: var(--color-surface);
+  }
+
+  .on-frame .ruler-scale {
+    background: var(--color-frame);
+  }
+}
+
+/* a obra inteira: leitura do serviço em cima da fita, leitura do custo embaixo do risco */
+.ruler-read {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+}
+
+.ruler-read[hidden],
+.ruler-note[hidden],
+.ruler-amounts[hidden] {
+  display: none;
+}
+
+.ruler-read-flipped {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.ruler-read b {
+  flex: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-weight: 750;
+  font-stretch: var(--width-narrow);
+}
+
+/* o corpo da trena, preso à boca */
+.ruler-read-done b {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  margin-left: -2px;
+  padding: 0 var(--space-3);
+  border-radius: 10px 14px 6px 0;
+  background: var(--color-on-tape);
+  color: var(--color-on-frame);
+}
+
+.ruler-read-done.ruler-read-flipped b {
+  margin-right: -2px;
+  margin-left: 0;
+  border-radius: 14px 10px 0 6px;
+}
+
+.ruler-read-cost {
+  margin-top: var(--space-1);
+}
+
+.ruler-read-cost b {
+  margin-left: -8px;
+}
+
+/* sem seta para acompanhar, a leitura volta para o prumo do zero */
+.ruler-no-cost .ruler-read-cost b {
+  margin-left: 0;
+}
+
+.ruler-read-cost.ruler-read-flipped b {
+  margin-right: -8px;
+  margin-left: 0;
+}
+
+/* formato padrão: nome, valores e legenda junto do desenho */
+.ruler-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.ruler-name {
+  font-size: var(--text-title-3-size);
+  line-height: var(--text-title-3-line);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.ruler-amounts,
+.ruler-values,
+.ruler-note {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+.ruler-amounts,
+.ruler-note {
+  color: var(--color-text-muted);
+}
+
+.ruler-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin-top: var(--space-1);
+}
+
+.ruler-values span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ruler-key-done {
+  width: 16px;
+  height: 12px;
+  border-right: 3px solid var(--color-on-tape);
+  background: var(--color-tape);
+}
+
+.ruler-key-cost {
+  border-inline: 6px solid transparent;
+  border-bottom: 10px solid var(--ruler-ink, var(--color-cost));
+}
+
+.ruler-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.ruler-alert .ruler-note {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+/* escala larga: a fita ganha os traços de um em um e números maiores */
+.ruler-one,
+.ruler-wide {
+  display: none;
+}
+
+@container (min-width: 26rem) {
+  .ruler-one,
+  .ruler-wide {
+    display: inline;
+  }
+}
+
+[data-layout='hero'] .ruler-numeral {
+  font-size: 18px;
+}
+
+/* no celular o 100 tem três algarismos para o mesmo espaço */
+[data-layout='hero'] .ruler-hundred {
+  font-size: 15px;
+}
+
+[data-layout='hero'] .ruler-ghost {
+  font-size: 14px;
+}
+
+@container (min-width: 40rem) {
+  [data-layout='hero'] .ruler-numeral {
+    font-size: 25px;
+  }
+
+  [data-layout='hero'] .ruler-ghost {
+    font-size: 16px;
+  }
+}
+
+/*
+ * A trena que se puxa (ruler-input.js). O corpo preto é o pegador; enquanto o dedo está nela não há
+ * transição, porque a trena é o dedo. O campo de verdade fica por baixo, para o teclado e o leitor
+ * de tela.
+ */
+.pull {
+  position: relative;
+}
+
+.pull .ruler {
+  min-height: 122px;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pull input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pull:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-color, var(--color-focus));
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-control);
+}
+
+.pull:has(:disabled) .ruler {
+  cursor: default;
+}
+
+.ruler-dragging :is(.ruler-tape, .ruler-excess, .ruler-slide) {
+  transition: none;
+}
+
+[data-layout='pull'] .ruler-numeral {
+  font-size: 18px;
+}
+
+[data-layout='pull'] .ruler-hundred {
+  font-size: 15px;
+}
+
+[data-layout='pull'] .ruler-ghost {
+  font-size: 14px;
+}
+
+[data-layout='pull'] .ruler-read-done b {
+  min-width: 72px;
+}
+
+/* dois traços embaixo do número dizem que dá para pegar */
+[data-layout='pull'] .ruler-read-done b {
+  align-content: center;
+  gap: 5px;
+  height: 56px;
+}
+
+[data-layout='pull'] .ruler-read-done b::after {
+  content: '';
+  width: 16px;
+  height: 6px;
+  border-block: 2px solid var(--color-on-frame-muted);
+}
+
+@container (min-width: 40rem) {
+  [data-layout='pull'] .ruler-numeral {
+    font-size: 25px;
+  }
+
+  [data-layout='pull'] .ruler-ghost {
+    font-size: 16px;
+  }
+}

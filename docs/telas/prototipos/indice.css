@@ -1,0 +1,91 @@
+/* Índice dos protótipos: uma linha por tela, as duas versões lado a lado. */
+.page-head p {
+  max-width: var(--measure);
+  margin-top: var(--space-1);
+}
+
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-4) var(--space-6);
+  padding-block: var(--space-5);
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.screen:first-child {
+  padding-top: 0;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.option {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.option b {
+  color: var(--color-action);
+}
+
+.option:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:hover {
+    border-color: var(--color-action);
+    background: var(--color-row-hover);
+  }
+}
+
+.choice-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.screens + .section {
+  margin-top: var(--space-6);
+}
+
+.more-screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0 var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.more-screens a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+@media (max-width: 47.99rem) {
+  .screen,
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option:active {
+    transform: none;
+  }
+}

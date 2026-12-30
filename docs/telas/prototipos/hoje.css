@@ -1,0 +1,448 @@
+/*
+ * Tela "Hoje", do papel de campo (T080): quem trabalhou e quanto avançou? Feita para o polegar, no
+ * sol e com pressa: alvos de 48 px, poucas palavras e nenhum valor em dinheiro.
+ */
+.day-head {
+  align-items: end;
+}
+
+.day-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.day-title .field {
+  width: 9.75rem;
+}
+
+.day-work {
+  width: 22rem;
+}
+
+.day-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  max-width: 48rem;
+}
+
+/* a área de toque do botão não empurra o título para fora da linha do título ao lado */
+.day-section-head .link-button {
+  margin-block: calc(-1 * var(--space-2));
+}
+
+.day-stage {
+  max-width: 20rem;
+  margin-top: var(--space-4);
+}
+
+.day-stage .field {
+  width: 100%;
+}
+
+.day-failure {
+  margin-bottom: var(--space-5);
+}
+
+/* composição A: no computador, a equipe e o avanço lado a lado */
+.day-columns {
+  display: grid;
+  gap: var(--space-7);
+}
+
+@media (min-width: 62rem) {
+  .day-columns {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* equipe */
+.crew-list {
+  max-width: 48rem;
+  margin-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.crew-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.crew-name {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.crew-name b {
+  font-size: var(--text-title-3-size);
+  line-height: var(--text-title-3-line);
+  font-weight: 650;
+}
+
+.crew-row .choice {
+  width: 15rem;
+}
+
+/* quem não trabalhou não chama atenção: o azul é de quem tem diária */
+.crew-row .choice:has(label:first-of-type :checked) {
+  --choice-mark: var(--color-disabled-background);
+  --choice-mark-text: var(--color-text);
+}
+
+.crew-row .choice label {
+  min-height: 48px;
+  padding-inline: var(--space-2);
+  font-size: var(--text-title-3-size);
+}
+
+.crew-split,
+.crew-row .day-warning {
+  grid-column: 1 / -1;
+}
+
+.crew-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block: calc(-1 * var(--space-2));
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+.crew-split .link-button {
+  flex: none;
+  font-size: var(--text-ui-size);
+}
+
+.crew-empty {
+  padding-block: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.day-warning {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.day-warning .icon {
+  color: var(--color-danger);
+}
+
+.add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0 calc(-1 * var(--space-4));
+}
+
+/* meia diária por toque */
+.stepper {
+  display: grid;
+  grid-template-columns: 48px 3rem 48px;
+  align-items: center;
+  text-align: center;
+}
+
+.stepper [data-none='true'] {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.step {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-action);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.step:active {
+  background: var(--color-selected);
+  transform: scale(0.94);
+}
+
+.step:disabled {
+  border-color: transparent;
+  background: var(--color-disabled-background);
+  color: var(--color-disabled-text);
+  cursor: default;
+  transform: none;
+}
+
+/* progresso */
+.tapes {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 48rem;
+  margin-top: var(--space-4);
+}
+
+.tape .pull {
+  margin: var(--space-2) calc(-1 * var(--space-2)) 0;
+}
+
+/* salvar fica sempre ao alcance do polegar, com o resumo do que vai ser salvo */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  /* o botão termina no prumo do conteúdo, e não no canto da tela larga */
+  grid-template-columns: minmax(0, calc(var(--bar-width, 48rem) - 9.5rem)) auto;
+  align-items: center;
+  justify-content: start;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-block: var(--space-3);
+  border-top: 2px solid var(--color-text);
+  background: var(--color-surface);
+}
+
+.paper:has(> .save-bar) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}
+
+.paper > .save-bar {
+  width: 100%;
+  max-width: none;
+}
+
+.paper:has(> .save-bar) > :nth-last-child(2) {
+  padding-bottom: var(--space-6);
+}
+
+.paper:has(> .day-columns) {
+  --bar-width: var(--content-width);
+}
+
+.save-bar p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.save-bar .is-saved {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.save-bar .button {
+  flex: none;
+  min-width: 8.5rem;
+  min-height: 48px;
+}
+
+.save-bar .is-saved .icon {
+  animation: day-check var(--dur-dialog) var(--ease-out);
+}
+
+@keyframes day-check {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-bar .is-saved .icon {
+    animation: none;
+  }
+
+  .step:active {
+    transform: none;
+  }
+}
+
+/* escolher quem mais trabalhou; dividir entre etapas */
+.picks,
+.splits {
+  width: 100%;
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.picks li,
+.splits li {
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.splits li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick > span {
+  display: grid;
+}
+
+.pick .icon {
+  color: var(--color-action);
+}
+
+/* composição B: uma etapa aberta por vez */
+.day-folds {
+  max-width: 48rem;
+  margin-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.day-fold {
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.day-fold summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--icon-size);
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 72px;
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.day-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.day-fold summary .icon {
+  transition: transform var(--dur-menu) var(--ease-out);
+}
+
+.day-fold[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+/* com a trena à vista, o número do título seria o mesmo valor duas vezes */
+.day-fold[open] summary b {
+  visibility: hidden;
+}
+
+.day-fold-body {
+  padding-bottom: var(--space-5);
+}
+
+.day-fold-body h3 {
+  margin-top: var(--space-5);
+}
+
+.day-fold-body .crew-list {
+  margin-top: var(--space-2);
+}
+
+.day-fold-body .crew-row:last-child {
+  border-bottom: 0;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .day-fold {
+    interpolate-size: allow-keywords;
+  }
+
+  .day-fold::details-content {
+    height: 0;
+    overflow: clip;
+    overflow-clip-margin: var(--space-3);
+    transition:
+      height var(--dur-dialog) var(--ease-out),
+      content-visibility var(--dur-dialog) allow-discrete;
+  }
+
+  .day-fold[open]::details-content {
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-fold summary .icon,
+  .day-fold::details-content {
+    transition: none;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .day-head {
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+  }
+
+  .day-title,
+  .day-work {
+    width: 100%;
+  }
+
+  .day-stage {
+    max-width: none;
+  }
+
+  .crew-row:has(.choice) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .crew-row .choice {
+    width: 100%;
+  }
+
+  .crew-row {
+    column-gap: var(--space-3);
+  }
+
+  .save-bar {
+    bottom: var(--bottombar-height);
+    border-top-width: var(--border-width);
+    border-top-color: var(--color-divider);
+    font-size: var(--text-ui-size);
+    line-height: var(--text-ui-line);
+  }
+}

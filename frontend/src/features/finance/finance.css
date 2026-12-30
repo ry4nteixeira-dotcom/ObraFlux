@@ -1,0 +1,221 @@
+/* contas: a ação fica sempre no mesmo lugar, com ou sem botão */
+.entry-list > li {
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, auto) 7.5rem;
+}
+
+.entry-list:not(:has(.entry-act)) > li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.entry-name {
+  font-weight: 600;
+}
+
+.entry-act {
+  justify-self: end;
+}
+
+.entry-list .is-canceled b {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+/* o que já aconteceu fica acima desta linha; o que vai vencer, abaixo */
+.entry-list > .list-today {
+  display: block;
+  padding-block: var(--space-2);
+  border-bottom: 2px solid var(--color-action);
+  color: var(--color-action);
+  font-size: var(--text-ui-size);
+  font-weight: 600;
+}
+
+.list-sum {
+  margin-bottom: var(--space-3);
+}
+
+@media (max-width: 47.99rem) {
+  .entry-list > li,
+  .entry-list:not(:has(.entry-act)) > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry-act:empty {
+    display: none;
+  }
+
+  .entry-act {
+    justify-self: start;
+  }
+}
+
+/* o caixa: o saldo de hoje e a linha dele, na moldura */
+.cash-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-4) var(--space-7);
+  width: 100%;
+}
+
+.cash-now dt {
+  color: var(--color-on-frame-muted);
+}
+
+.cash-chart {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  overflow: visible;
+}
+
+.cash-chart text {
+  fill: var(--color-on-frame-muted);
+  font-size: 0.8125rem;
+}
+
+.cash-chart .is-value {
+  fill: var(--color-on-frame);
+  font-weight: 650;
+}
+
+.cash-line {
+  fill: none;
+  stroke: var(--color-on-frame);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cash-line.is-expected {
+  stroke-dasharray: 2 6;
+}
+
+.cash-zero {
+  stroke: var(--color-on-frame-line);
+}
+
+.cash-dot {
+  fill: var(--color-on-frame);
+  stroke: var(--color-frame);
+  stroke-width: 2;
+}
+
+.cash-dot.is-expected {
+  fill: var(--color-frame);
+  stroke: var(--color-on-frame);
+}
+
+.cash-hit {
+  fill: transparent;
+}
+
+.cash-hit.is-on {
+  fill: var(--color-frame-hover);
+}
+
+.cash-table td,
+.cash-table th:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cash-table th[scope='row'] {
+  font-weight: 600;
+}
+
+/* a faixa do período de hoje não corta o texto rente */
+.cash-table :is(th, td):first-child {
+  padding-left: var(--space-3);
+}
+
+.cash-table :is(th, td):last-child {
+  padding-right: var(--space-3);
+}
+
+.cash-table .is-now {
+  background: var(--color-band);
+}
+
+.cash-table .is-negative {
+  color: var(--color-danger);
+}
+
+.cash-table span {
+  display: block;
+}
+
+.cash-ask {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 44rem;
+}
+
+.cash-figure {
+  margin: 0;
+}
+
+.cash-figure figcaption {
+  color: var(--color-on-frame-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  text-align: right;
+}
+
+.cash-figure b {
+  color: var(--color-on-frame);
+}
+
+.cash-head .link-button {
+  color: var(--color-on-frame);
+}
+
+.cash-late {
+  margin-top: var(--space-4);
+}
+
+/* no celular cada período vira um bloco, com o nome da coluna ao lado do número */
+@media (max-width: 47.99rem) {
+  .cash-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cash-table,
+  .cash-table tbody,
+  .cash-table tr {
+    display: block;
+  }
+
+  .cash-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .cash-table tr {
+    padding: var(--space-3) var(--space-2);
+    margin-inline: calc(-1 * var(--space-2));
+  }
+
+  .cash-table :is(td, th[scope='row']):nth-child(n) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    padding: var(--space-1) 0;
+    text-align: right;
+  }
+
+  .cash-table td::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+  }
+
+  .cash-table td:empty {
+    display: none;
+  }
+}

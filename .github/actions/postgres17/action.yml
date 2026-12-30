@@ -1,0 +1,29 @@
+name: PostgreSQL 17 no executor
+description: Instala o PostgreSQL 17 no próprio executor, sem Docker, com senhas novas a cada execução
+runs:
+  using: composite
+  steps:
+    - name: Instalar e ligar o PostgreSQL 17
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo apt-get update
+        sudo apt-get install -y postgresql-common
+        sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+        sudo apt-get install -y --no-install-recommends postgresql-17
+        # o executor já traz outra versão configurada na porta 5432
+        sudo pg_dropcluster --stop 16 main || true
+        sudo pg_dropcluster --stop 17 main || true
+        sudo pg_createcluster --port 5432 17 main
+        sudo pg_ctlcluster 17 main start
+
+        owner=$(openssl rand -hex 16)
+        app=$(openssl rand -hex 16)
+        echo "::add-mask::$owner"
+        echo "::add-mask::$app"
+        sudo -u postgres psql -v ON_ERROR_STOP=1 -c "alter user postgres password '$owner'"
+        sudo -u postgres psql -Atc 'show server_version' | grep '^17\.'
+        {
+          echo "DATABASE_URL=postgresql://obraflux_app:$app@localhost:5432/obraflux"
+          echo "MIGRATION_DATABASE_URL=postgresql://postgres:$owner@localhost:5432/obraflux"
+        } >> "$GITHUB_ENV"

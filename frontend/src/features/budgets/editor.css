@@ -1,0 +1,37 @@
+@import '../../../../docs/telas/prototipos/contas.css';
+@import '../../../../docs/telas/prototipos/editor.css';
+
+/* o nome da etapa se edita dentro dela, e o que a apaga fica longe de quem acrescenta */
+.fold-name {
+  max-width: 28rem;
+  margin-bottom: var(--space-3);
+}
+
+.fold-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+.fold-foot .add-button {
+  margin-left: calc(-1 * var(--space-4));
+}
+
+.fold-foot .is-remove {
+  --button-text: var(--color-text-muted);
+}
+
+.editor-head .back-link {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-bottom: calc(-1 * var(--space-2));
+}
+
+/* o painel aberto ao lado não cobre os valores da lista */
+@media (min-width: 62rem) {
+  .app:has(.drawer[open]) .paper > * {
+    max-width: calc(100vw - 26rem - 2 * var(--space-6));
+  }
+}

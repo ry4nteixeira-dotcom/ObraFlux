@@ -1,0 +1,2 @@
+# Só para o teste do portão de auditoria (T036). Nada aqui é instalado.
+pyyaml==5.3

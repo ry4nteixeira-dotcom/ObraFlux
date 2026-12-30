@@ -1,0 +1,834 @@
+/*
+ * Proposta pública (T074). É a vitrine da empresa que mandou, não do ObraFlux: nada de Régua, que
+ * só mede obra, e a nossa marca fica no rodapé. Um traço abre o documento e outro, no fim, recebe o
+ * nome de quem aceita.
+ */
+.proposal {
+  --page-padding: var(--space-8);
+
+  background: var(--color-surface);
+}
+
+html:has(> .proposal-a)::view-transition {
+  background: var(--color-surface);
+}
+
+.sheet {
+  max-width: calc(62rem + 2 * var(--page-padding));
+  margin-inline: auto;
+  padding: var(--space-7) var(--page-padding) var(--space-8);
+  outline: none;
+}
+
+.letterhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+}
+
+.letterhead-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  font-size: var(--text-ui-size);
+  font-style: normal;
+}
+
+.letterhead-contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+.proposal-title {
+  max-width: 48rem;
+  margin-top: var(--space-7);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* nome comprido não vira cartaz */
+.proposal-title.is-long {
+  font-size: var(--text-title-2-size);
+  line-height: var(--text-title-2-line);
+}
+
+.proposal-for {
+  margin-top: var(--space-2);
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  overflow-wrap: anywhere;
+}
+
+/* os traços são bordas, e não fundos, porque o navegador não imprime fundo */
+.stroke {
+  margin: var(--space-6) 0 0;
+  border: 0;
+  border-top: 2px solid var(--color-text);
+  transform-origin: left;
+  animation: stroke var(--dur-rare) var(--ease-in-out) backwards;
+}
+
+@keyframes stroke {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.proposal-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-7);
+  margin-top: var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.proposal-facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+.proposal-facts dd {
+  font-weight: 600;
+}
+
+/* proposta que não aceita mais decisão: o motivo vem antes do conteúdo */
+.closed {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--color-danger-soft);
+}
+
+.closed p {
+  overflow-wrap: anywhere;
+}
+
+/* título à esquerda, conteúdo à direita: a mesma régua vertical do começo ao fim */
+.proposal-block {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--space-3) var(--space-7);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.proposal-stages > :first-child {
+  border-top: 0;
+}
+
+.stage-head {
+  overflow-wrap: anywhere;
+}
+
+.stage-head p {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lines {
+  table-layout: fixed;
+}
+
+.lines tr > :nth-child(n + 2) {
+  width: 8.5rem;
+}
+
+.lines thead th {
+  padding-top: 2px;
+}
+
+/*
+ * Os nomes das colunas aparecem uma vez; nas outras etapas ficam só para o leitor de tela. Quem some
+ * é o texto, e não o cabeçalho, porque é ele que dá a largura das colunas.
+ */
+.proposal-stages > :not(:first-child) .lines thead th {
+  padding-block: 0;
+}
+
+.proposal-stages > :not(:first-child) .lines thead span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+
+.lines tbody th {
+  overflow-wrap: anywhere;
+}
+
+.lines tbody td {
+  white-space: nowrap;
+}
+
+.lines td:last-child {
+  font-weight: 600;
+}
+
+.lines tr > :last-child {
+  padding-right: 0;
+}
+
+/* a conta: soma, desconto e total, alinhados com a coluna dos preços */
+.proposal-totals {
+  container-type: inline-size;
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.proposal-totals > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding-block: var(--space-1);
+}
+
+.proposal-totals dd {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.proposal-totals .is-total {
+  margin-top: var(--space-2);
+}
+
+.proposal-totals .is-total dt {
+  font-size: var(--text-title-2-size);
+  line-height: var(--text-title-2-line);
+  font-weight: 700;
+  font-stretch: var(--width-narrow);
+}
+
+/* a letra do total encolhe conforme o número de sinais: nenhum valor sai da página */
+.big-amount {
+  display: block;
+  font-size: min(var(--text-display-size), calc(100cqw / (var(--chars) * 0.52)));
+  line-height: 1.1;
+  font-weight: 750;
+  font-stretch: var(--width-narrow);
+}
+
+.terms {
+  max-width: var(--measure);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* aceite */
+.agreement {
+  scroll-margin-top: var(--space-5);
+}
+
+.agreement .form {
+  max-width: 28rem;
+}
+
+.agreement .form-actions {
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+}
+
+.signed {
+  max-width: 28rem;
+  outline: none;
+}
+
+.signed-name {
+  overflow-wrap: anywhere;
+}
+
+.signed-line {
+  display: block;
+  margin-block: var(--space-2) var(--space-3);
+  border-top: 2px solid;
+  transform-origin: left;
+}
+
+.signed-when {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.signed-when .icon {
+  color: var(--signed-mark, var(--color-success));
+}
+
+.signed.is-refused .signed-when .icon {
+  color: var(--signed-mark, var(--color-danger));
+}
+
+.signed:not(.is-refused) .is-refused-icon,
+.signed.is-refused .is-accepted-icon {
+  display: none;
+}
+
+.signed-note {
+  margin-top: var(--space-1);
+  color: var(--signed-note, var(--color-text-muted));
+}
+
+/*
+ * O momento raro (MOTION_GUIDELINES §3): o nome é escrito sobre a linha enquanto ela é riscada, o
+ * visto fecha o gesto e a data aparece. Uma vez, no aceite de quem está ali; reabrir o link mostra
+ * tudo pronto.
+ */
+.is-signing .signed-name {
+  animation: sign calc(var(--dur-rare) * 0.7) var(--ease-in-out) backwards;
+}
+
+.is-signing .signed-line {
+  animation: stroke calc(var(--dur-rare) * 0.7) var(--ease-in-out) backwards;
+}
+
+.is-signing .is-accepted-icon path {
+  stroke-dasharray: 1;
+  animation: draw calc(var(--dur-rare) * 0.4) var(--ease-out) calc(var(--dur-rare) * 0.55) backwards;
+}
+
+.is-signing :is(.signed-when, .signed-note) {
+  animation: appear calc(var(--dur-rare) * 0.35) var(--ease-out) calc(var(--dur-rare) * 0.65)
+    backwards;
+}
+
+@keyframes sign {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+
+  to {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stroke,
+  .is-signing :is(.signed-line, .is-accepted-icon path) {
+    animation: none;
+  }
+
+  .is-signing .signed-name {
+    animation: appear var(--dur-menu) var(--ease-out);
+  }
+
+  .is-signing :is(.signed-when, .signed-note) {
+    animation-delay: 0ms;
+  }
+}
+
+.proposal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.proposal-foot .button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* no celular o total acompanha a leitura; sai de cena quando o aceite aparece */
+.decide-bar {
+  display: none;
+}
+
+@media (min-width: 62rem) {
+  .proposal {
+    /* no computador, o título e o total ganham tamanho de capa */
+    --text-display-size: 4rem;
+    --text-display-line: 4rem;
+  }
+
+  .proposal-stages > :not(:first-child) .lines tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .proposal-stages > :not(:first-child) .lines tbody tr:first-child > * {
+    padding-top: var(--space-1);
+  }
+
+  /* a conta nasce no prumo dos itens, perto dos preços que ela soma */
+  .proposal-a .proposal-totals {
+    margin-left: calc(14rem + var(--space-7));
+  }
+}
+
+@media screen and (max-width: 61.99rem) {
+  .proposal {
+    --page-padding: var(--space-6);
+  }
+
+  .proposal-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+  }
+}
+
+@media screen and (max-width: 47.99rem) {
+  .proposal {
+    --page-padding: var(--space-4);
+    --text-display-size: 2.5rem;
+    --text-display-line: 2.625rem;
+  }
+
+  .proposal-a .sheet {
+    padding-block: var(--space-4) calc(var(--space-8) + 72px);
+  }
+
+  .proposal-title {
+    margin-top: var(--space-5);
+  }
+
+  .stroke {
+    margin-top: var(--space-5);
+  }
+
+  .proposal-facts {
+    gap: var(--space-2) var(--space-5);
+  }
+
+  /* a quantidade desce para baixo da descrição: cada linha é um serviço e o preço dele */
+  .lines,
+  .lines tbody {
+    display: block;
+  }
+
+  .lines thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .lines tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-3);
+  }
+
+  .lines tbody :is(th, td) {
+    width: auto;
+    padding: 0;
+  }
+
+  .lines td:nth-child(2) {
+    order: 1;
+    grid-column: 1;
+    color: var(--color-text-muted);
+    font-size: var(--text-caption-size);
+    text-align: left;
+  }
+
+  .agreement .form-actions {
+    display: grid;
+  }
+
+  .agreement .link-button {
+    justify-self: center;
+  }
+
+  .decide-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4) max(var(--space-2), env(safe-area-inset-bottom));
+    border-top: var(--border-width) solid var(--color-divider);
+    background: var(--color-surface);
+    transition:
+      transform var(--dur-panel) var(--ease-drawer),
+      visibility var(--dur-panel);
+  }
+
+  .decide-bar p {
+    display: grid;
+  }
+
+  .decide-bar :is(b, .button) {
+    white-space: nowrap;
+  }
+
+  .decide-bar.is-away,
+  [data-decided] .decide-bar {
+    visibility: hidden;
+    transform: translateY(100%);
+    transition-duration: var(--dur-exit);
+  }
+
+  html:has(.decide-bar) {
+    scroll-padding-bottom: calc(72px + var(--space-4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decide-bar {
+    transition: none;
+  }
+}
+
+/*
+ * Composição B: a resposta primeiro. A capa azul leva o nome da empresa, o total, a validade e o
+ * aceite; a folha guarda os detalhes, uma etapa por vez.
+ */
+.proposal-b {
+  display: grid;
+  grid-template-columns: minmax(24rem, 27rem) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background: var(--color-frame);
+}
+
+.proposal-b > :is(.proto, .skip) {
+  grid-column: 1 / -1;
+}
+
+.cover {
+  --signed-mark: var(--color-on-frame);
+  --signed-note: var(--color-on-frame-muted);
+
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: start;
+  min-height: calc(100vh - var(--target-min));
+  align-self: start;
+  padding: var(--space-6);
+  color: var(--color-on-frame);
+}
+
+.cover .proposal-title {
+  margin-top: var(--space-6);
+}
+
+.cover .proposal-for {
+  color: var(--color-on-frame-muted);
+}
+
+.cover .proposal-totals {
+  margin-top: var(--space-5);
+  padding-top: var(--space-3);
+  border-top-color: var(--color-on-frame);
+}
+
+.cover .proposal-totals dt,
+.cover .proposal-facts dt {
+  color: var(--color-on-frame-muted);
+}
+
+.cover .proposal-totals .is-total {
+  display: block;
+  margin-top: 0;
+}
+
+.cover .proposal-totals .is-total dt {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 400;
+  font-stretch: 100%;
+}
+
+.cover .proposal-totals dd {
+  margin-left: 0;
+}
+
+.cover .proposal-facts {
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-3);
+}
+
+.cover .agreement {
+  margin-top: var(--space-5);
+}
+
+.cover .hint {
+  color: var(--color-on-frame-muted);
+}
+
+.cover .field {
+  color: var(--color-text);
+}
+
+.cover .field-error,
+.cover .notice {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-danger-soft);
+  color: var(--color-text);
+}
+
+.cover .field-error .icon {
+  color: var(--color-danger);
+}
+
+.cover .link-button {
+  color: var(--color-on-frame);
+}
+
+.cover .closed {
+  color: var(--color-text);
+}
+
+.proposal-b .paper {
+  padding: var(--space-6);
+}
+
+.proposal-b .paper > * {
+  max-width: 48rem;
+  padding-inline: 0;
+}
+
+.stage-fold {
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.stage-fold summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--icon-size);
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 64px;
+  padding-block: var(--space-2);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.stage-fold summary .icon {
+  transition: transform var(--dur-menu) var(--ease-out);
+}
+
+.stage-fold[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+/* abre empurrando o que vem depois, sem salto; onde o navegador não sabe fazer, só aparece */
+@supports (interpolate-size: allow-keywords) {
+  .stage-fold {
+    interpolate-size: allow-keywords;
+  }
+
+  .stage-fold::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--dur-dialog) var(--ease-out),
+      content-visibility var(--dur-dialog) allow-discrete;
+  }
+
+  .stage-fold[open]::details-content {
+    height: auto;
+  }
+}
+
+.stage-fold .lines {
+  margin-bottom: var(--space-4);
+}
+
+.terms-block {
+  margin-top: var(--space-6);
+}
+
+.terms-block h2 {
+  margin-bottom: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-fold summary .icon,
+  .stage-fold::details-content {
+    transition: none;
+  }
+}
+
+@media screen and (max-width: 61.99rem) {
+  .proposal-b {
+    display: block;
+  }
+
+  .cover {
+    position: static;
+    min-height: 0;
+    padding: var(--space-5) var(--page-padding) var(--space-6);
+  }
+
+  .cover .proposal-title {
+    margin-top: var(--space-4);
+  }
+
+  .proposal-b .paper {
+    padding: var(--space-5) var(--page-padding) var(--space-7);
+    border-top-right-radius: var(--radius-sheet);
+  }
+}
+
+/* A4: uma folha limpa, sem botões; etapa e linha não se partem entre páginas */
+.print-only {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 16mm 15mm;
+}
+
+@media print {
+  html,
+  .proposal {
+    background: none;
+  }
+
+  .proposal {
+    --text-display-size: 26pt;
+    --text-display-line: 28pt;
+    --text-body-size: 10pt;
+    --text-body-line: 14pt;
+    --text-ui-size: 9.5pt;
+    --text-ui-line: 13pt;
+    --text-caption-size: 8.5pt;
+    --text-caption-line: 12pt;
+    --color-on-frame: var(--color-text);
+    --color-on-frame-muted: var(--color-text-muted);
+    --color-frame: var(--color-surface);
+
+    display: block;
+  }
+
+  .sheet,
+  .cover,
+  .proposal-b .paper {
+    display: block;
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .proposal-a .sheet {
+    padding: 0;
+  }
+
+  .skip,
+  .decide-bar,
+  .proposal-foot .button,
+  .agreement form,
+  .stage-fold summary .icon {
+    display: none;
+  }
+
+  .proposal-block {
+    display: grid;
+    grid-template-columns: 38mm minmax(0, 1fr);
+    gap: 2mm 8mm;
+    margin-top: 5mm;
+    padding-top: 4mm;
+  }
+
+  .cover .proposal-block {
+    border-top: 0;
+  }
+
+  .lines tbody :is(th, td) {
+    padding-block: 1.6mm;
+  }
+
+  /* etapa inteira na mesma página; só a que é maior que uma página se divide, entre linhas */
+  .proposal-block,
+  .stage-fold,
+  .lines tr,
+  .proposal-totals,
+  .agreement,
+  .terms-block,
+  .closed {
+    break-inside: avoid;
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+
+  .lines tr > :nth-child(n + 2) {
+    width: 30mm;
+  }
+
+  .cover {
+    margin-bottom: 8mm;
+  }
+
+  .stage-fold::details-content {
+    height: auto;
+    content-visibility: visible;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  body:not([data-decided]) .print-sign {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8mm;
+    margin-top: 12mm;
+  }
+
+  .print-sign span {
+    padding-top: 1.5mm;
+    border-top: 0.3mm solid var(--color-text);
+    font-size: var(--text-caption-size);
+  }
+
+  [data-decided] .print-sign {
+    display: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

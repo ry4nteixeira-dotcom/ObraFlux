@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ObraFlux: a margem de cada obra antes do fim</title>
+    <meta
+      name="description"
+      content="Orçamento, aceite do cliente, equipe e contas de pequenas empresas de obra e reforma no mesmo lugar."
+    />
+    <meta name="theme-color" content="#1f35b5" />
+    <link rel="icon" href="icone.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="archivo-latin-wdth-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="vendor/gsap.min.js" defer></script>
+    <script src="vendor/ScrollTrigger.min.js" defer></script>
+    <script src="vendor/SplitText.min.js" defer></script>
+    <script src="main.js" defer></script>
+  </head>
+  <body>
+    <header class="frame top">
+      <p class="brand">ObraFlux</p>
+      <a class="link" href="https://obraflux.onrender.com/entrar">Entrar</a>
+    </header>
+
+    <main>
+      <section class="frame hero" aria-labelledby="titulo">
+        <div class="hero-text">
+          <h1 id="titulo">Veja a margem da obra antes de ela acabar</h1>
+          <p class="lead">
+            Orçamento, aceite do cliente, equipe e contas no mesmo lugar, para
+            pequenas empresas de obra e reforma.
+          </p>
+          <p class="actions">
+            <a class="button" href="https://obraflux.onrender.com/cadastrar"
+              >Criar conta</a
+            >
+            <a class="link" href="#caminho">Ver como funciona</a>
+          </p>
+        </div>
+        <div class="stage">
+          <div class="layer layer-back" aria-hidden="true"></div>
+          <div class="layer layer-scale" aria-hidden="true"></div>
+          <div class="layer layer-front">
+            <dl class="margin">
+              <div>
+                <dt>Margem projetada</dt>
+                <dd class="margin-value">24,39%</dd>
+              </div>
+              <div>
+                <dt>Contratado</dt>
+                <dd>R$ 8.200,00</dd>
+              </div>
+              <div>
+                <dt>Custo previsto</dt>
+                <dd>R$ 6.200,00</dd>
+              </div>
+            </dl>
+            <picture class="shot frame-shot">
+              <source
+                media="(max-width: 40rem)"
+                srcset="img/trena-celular.webp"
+                width="780"
+                height="438"
+              />
+              <img
+                src="img/trena.webp"
+                width="1720"
+                height="472"
+                alt="Tela de uma obra no ObraFlux: aviso de que a alvenaria pede atenção, 21% do serviço feito e 37% do custo previsto já comprometido."
+              />
+            </picture>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet" id="caminho" aria-labelledby="h-caminho">
+        <h2 id="h-caminho">Do primeiro preço à última conta</h2>
+        <ol class="steps">
+          <li>
+            <img
+              class="shot phone"
+              src="img/orcamento.webp"
+              width="780"
+              height="1520"
+              loading="lazy"
+              alt="Orçamento no celular: total de R$ 8.200,00, custo, lucro previsto e a margem, que se ajusta arrastando."
+            />
+            <div>
+              <h3>Monte o preço sabendo o que sobra</h3>
+              <p>
+                Lance material e mão de obra por etapa. A margem e o total mudam
+                enquanto você digita.
+              </p>
+            </div>
+          </li>
+          <li>
+            <img
+              class="shot phone"
+              src="img/proposta.webp"
+              width="780"
+              height="1520"
+              loading="lazy"
+              alt="Proposta como o cliente vê, aceita com o nome dele, sem nenhum custo à mostra."
+            />
+            <div>
+              <h3>O cliente aceita pelo link</h3>
+              <p>
+                Ele não precisa de conta. Vê o preço e o que está incluído,
+                nunca o seu custo, e responde com o nome. Não é assinatura
+                digital certificada.
+              </p>
+            </div>
+          </li>
+          <li>
+            <img
+              class="shot phone"
+              src="img/hoje.webp"
+              width="780"
+              height="1520"
+              loading="lazy"
+              alt="Tela do dia no celular: a etapa marcada em 40% e quem trabalhou nela."
+            />
+            <div>
+              <h3>A equipe registra o dia na obra</h3>
+              <p>
+                Quem trabalhou e até onde a etapa chegou, em poucos toques. Quem
+                está no campo não vê nenhum valor.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="band" aria-labelledby="h-conta">
+        <h2 id="h-conta">E a conta aparece antes de a obra acabar</h2>
+        <p>
+          Cada pagamento e cada diária entram na obra certa. Quando o custo
+          corre na frente do serviço, a etapa avisa.
+        </p>
+        <div class="proof">
+          <figure class="stage-tape">
+            <figcaption>
+              <strong>Alvenaria</strong>
+              <span>40% do serviço feito</span>
+            </figcaption>
+            <div class="track" aria-hidden="true">
+              <span class="track-cost"></span>
+              <span class="track-done"></span>
+              <span class="track-ticks"></span>
+            </div>
+            <p class="spent">
+              <strong>72%</strong> do custo previsto da etapa já comprometido
+            </p>
+            <p class="warning">Atenção: custo 32 pontos à frente do progresso</p>
+          </figure>
+          <div>
+        <dl class="sum">
+          <div>
+            <dt>Contratado</dt>
+            <dd>R$ 8.200,00</dd>
+          </div>
+          <div class="minus">
+            <dt>Custo previsto</dt>
+            <dd>R$ 6.200,00</dd>
+          </div>
+          <div class="result">
+            <dt>Margem projetada</dt>
+            <dd>24,39%</dd>
+          </div>
+        </dl>
+        <p class="note">
+          Exemplo com os números da obra que aparece nas telas.
+        </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="frame close" aria-labelledby="h-fim">
+        <h2 id="h-fim">Comece pela próxima obra</h2>
+        <p>
+          <a class="button" href="https://obraflux.onrender.com/cadastrar"
+            >Criar conta</a
+          >
+        </p>
+      </section>
+    </main>
+
+    <footer class="frame foot">
+      <p>
+        ObraFlux é um projeto de portfólio. Empresas, pessoas e valores das
+        telas são dados fictícios.
+      </p>
+    </footer>
+  </body>
+</html>

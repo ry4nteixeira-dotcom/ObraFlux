@@ -1,0 +1,263 @@
+@import '../../../../docs/telas/prototipos/contas.css';
+@import '../../../../docs/telas/prototipos/obra.css';
+
+/* lista de obras: nome, trena e valor em três colunas; no celular, um embaixo do outro */
+.project-list > li {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) minmax(8rem, 3fr);
+  gap: var(--space-2) var(--space-5);
+}
+
+@media (max-width: 61.99rem) {
+  .project-list > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .project-list .ruler {
+    grid-column: 1 / -1;
+    order: 1;
+    margin-inline: calc(-1 * var(--space-2));
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .project-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-list .list-aside {
+    order: 2;
+  }
+}
+
+/* no app, a barra de cima é a de todas as telas: o botão das seções desce para junto do nome */
+.shell .sections-button {
+  display: none;
+}
+
+.shell {
+  flex: 1;
+  min-height: 0;
+}
+
+/* sem custo, a trena do campo não tem a leitura de baixo: não há lugar a guardar */
+.work.is-field .ruler {
+  min-height: 0;
+}
+
+/* o custo sem etapa, na mesma tabela, sem trena (RN-27) */
+.stages .is-unstaged th {
+  color: var(--color-text-muted);
+}
+
+.stage-money a {
+  color: inherit;
+}
+
+.account-notes {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.columns .list,
+.column-more {
+  margin-top: var(--space-3);
+}
+
+.stack > .toolbar {
+  width: 100%;
+}
+
+/* o ícone fica na linha do texto, mesmo quando a coluna é estreita */
+.stage-name .status {
+  display: flex;
+}
+
+/* os pares de nome e valor ficam numa linha só, no mesmo prumo */
+.work .facts {
+  width: auto;
+}
+
+.work .facts div {
+  align-items: baseline;
+}
+
+.work .facts :is(dt, dd) {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+}
+
+.work-top {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--target-min);
+}
+
+.work-top .back-link {
+  margin: 0 0 0 -4px;
+}
+
+/* no computador o aviso é do tamanho dele, na linha dos dados da obra */
+@media (min-width: 48rem) {
+  .work .notice {
+    width: auto;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  /* a folha vai até a barra de baixo, mesmo com pouca coisa */
+  .shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .shell > main {
+    flex: 1;
+  }
+
+  .shell .sections-button {
+    display: flex;
+  }
+
+  /* o menu nasce do botão, que aqui fica embaixo da barra */
+  .shell .sidebar {
+    inset-block-start: calc(var(--topbar-height) + var(--target-min) + var(--space-2));
+  }
+}
+
+.work .link-button {
+  color: var(--color-on-frame);
+}
+
+/* a trena de quem ainda não tem etapa não reserva lugar */
+.work .ruler + .period {
+  margin-top: var(--space-3);
+}
+
+/* sem ação flutuante, a folha não precisa deixar lugar para ela */
+@media (max-width: 47.99rem) {
+  .shell:not(:has(.work .actions)) .paper {
+    padding-bottom: calc(var(--bottombar-height) + env(safe-area-inset-bottom) + var(--space-5));
+  }
+}
+
+/* uma etapa por linha, com a trena que se puxa */
+.stage-tapes {
+  display: grid;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 44rem;
+}
+
+.stack > :is(.section-head, .stage-form) {
+  width: 100%;
+}
+
+.stage-tapes > li {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.stage-tapes .pull .ruler {
+  margin-inline: calc(-1 * var(--space-2));
+}
+
+.tape-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  min-height: var(--text-caption-line);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+/* editar as etapas: uma linha por etapa no computador, um bloco no celular */
+.stage-form > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10rem 10.5rem 10.5rem var(--target-min);
+  align-items: end;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.stage-form .field {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 61.99rem) {
+  .stage-form > li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage-form.is-crew > li > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .stage-form > li > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* a equipe usa a mesma linha, com o nome no lugar do campo */
+.crew-form {
+  width: 100%;
+}
+
+.crew-form > .control {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.stage-form.is-crew {
+  width: 100%;
+}
+
+@media (min-width: 62rem) {
+  .stage-form.is-crew > li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 10.5rem 10.5rem var(--target-min);
+  }
+}
+
+.stage-form.is-crew .list-main {
+  align-self: center;
+}
+
+.next-steps {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.next-steps label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-divider);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.next-steps label:has(:checked) {
+  border-color: var(--color-action);
+  background: var(--color-selected);
+}
+
+.next-steps input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 2px 0 0;
+  accent-color: var(--color-action);
+}
+
+.next-steps .hint {
+  grid-column: 2;
+}

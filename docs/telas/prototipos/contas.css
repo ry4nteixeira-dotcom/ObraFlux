@@ -1,0 +1,90 @@
+/*
+ * Contas na ordem em que se faz no papel (DESIGN_SYSTEM §5): o que entra, menos o que sai, igual ao
+ * que fica. Em pé por padrão, com o resultado embaixo do traço; deitada, com o sinal entre os
+ * números, quando a tela dá espaço.
+ */
+.statement {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 28 de linha e 16 de respiro: cada número é um alvo de 44 px */
+.statement > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.statement dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+}
+
+.statement dd {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.statement .is-plus dd::before {
+  content: '+ ';
+  content: '+ ' / 'mais ';
+}
+
+.statement .is-minus dd::before {
+  content: '− ';
+  content: '− ' / 'menos ';
+}
+
+.statement .is-result {
+  border-top: 2px solid var(--color-text);
+}
+
+.statement .is-result dt {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+@media (min-width: 62rem) {
+  .statement.is-wide {
+    grid-auto-flow: column;
+    justify-content: space-between;
+    align-items: end;
+    gap: 0 var(--space-5);
+  }
+
+  .statement.is-wide > div {
+    display: block;
+    text-align: right;
+  }
+
+  .statement.is-wide dt {
+    font-size: var(--text-caption-size);
+    line-height: var(--text-caption-line);
+  }
+
+  /* o sinal fica no meio do caminho entre um número e o outro */
+  .statement.is-wide dd::before {
+    margin-right: var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--text-figure-2-size);
+    font-weight: 400;
+  }
+
+  .statement.is-wide .is-result {
+    border-top: 0;
+  }
+
+  .statement.is-wide .is-result dt {
+    color: var(--color-text-muted);
+    font-weight: 400;
+  }
+
+  .statement.is-wide .is-result dd::before {
+    content: '=';
+    content: '=' / 'igual a ';
+  }
+}

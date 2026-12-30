@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1f35b5" />
+    <title>Reforma do apartamento 302, Reformas Horizonte</title>
+    <link rel="icon" type="image/svg+xml" href="icone.svg" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="componentes.css" />
+    <link rel="stylesheet" href="proposta.css" />
+    <link rel="stylesheet" href="prototipo.css" />
+    <script src="prototipo.js" defer blocking="render"></script>
+  </head>
+  <body class="proposal proposal-b">
+    <script src="icones.js"></script>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <aside class="proto on-frame" aria-label="Controles do protótipo">
+      <p>Proposta B</p>
+      <a href="proposta-a.html">Ver a A</a>
+      <button type="button" popovertarget="situacoes">Situações</button>
+      <div id="situacoes" class="proto-states on-surface" popover>
+        <label class="control"
+          ><span class="field-label">Situação</span>
+          <select class="field" data-state="situacao">
+            <option value="aberta">Esperando a decisão</option>
+            <option value="aceita">Já aceita</option>
+            <option value="recusada">Já recusada</option>
+            <option value="vencida">Vencida</option>
+            <option value="substituida">Substituída por outra versão</option>
+            <option value="supressao">Supressão (reduz o contrato)</option>
+            <option value="encerrada">Aditivo de obra encerrada</option>
+            <option value="falha">Falha ao aceitar</option>
+            <option value="grande">12 etapas e nomes enormes</option>
+            <option value="carregando">Carregando</option>
+            <option value="nao-encontrada">Link errado</option>
+          </select>
+        </label>
+      </div>
+      <a href="index.html">Telas</a>
+    </aside>
+
+    <main class="paper on-surface" data-when="situacao:carregando">
+      <div class="stack" role="status">
+        <p>Abrindo a proposta…</p>
+        <p class="text-caption">
+          O servidor pode estar acordando. Isso pode levar até um minuto e meio.
+        </p>
+        <span class="skeleton is-row"></span>
+        <span class="skeleton is-row"></span>
+      </div>
+    </main>
+
+    <main class="paper on-surface" data-when="situacao:nao-encontrada">
+      <div class="empty">
+        <h1 class="text-title-1">Não encontramos esta proposta</h1>
+        <p>O link pode estar incompleto. Peça para a empresa mandar de novo.</p>
+      </div>
+    </main>
+
+    <div class="cover on-frame" data-when="situacao:aberta|aceita|recusada|vencida|substituida|supressao|encerrada|falha|grande">
+      <p class="text-title-2">Reformas Horizonte</p>
+      <h1 id="titulo" class="text-title-1 proposal-title"></h1>
+      <p class="proposal-for">Para <span id="cliente"></span></p>
+      <dl id="totais" class="proposal-totals"></dl>
+      <dl class="proposal-facts">
+        <div>
+          <dt>Vale até</dt>
+          <dd id="validade"></dd>
+        </div>
+        <div>
+          <dt id="tipo">Proposta</dt>
+          <dd id="numero"></dd>
+        </div>
+      </dl>
+      <div id="fechada" class="closed on-surface" role="status" hidden>
+        <h2 id="fechada-titulo" class="text-title-3"></h2>
+        <p id="fechada-texto"></p>
+      </div>
+      <section id="acordo" class="agreement" aria-label="De acordo">
+        <form id="aceite" class="form" novalidate>
+          <p>Escreva seu nome para aceitar. A Reformas Horizonte recebe um aviso por e-mail.</p>
+          <div id="falha" class="notice notice-danger" role="alert" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg>
+            <div>
+              <strong>Não foi possível registrar.</strong> Confira a conexão e tente de novo.
+              Seu nome continua aqui.
+            </div>
+          </div>
+          <div class="control">
+            <label class="field-label" for="nome">Nome completo</label>
+            <input
+              id="nome"
+              class="field"
+              type="text"
+              autocomplete="name"
+              maxlength="160"
+              required
+              aria-describedby="nome-erro nome-nota"
+            />
+            <p id="nome-erro" class="field-error" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg><span></span>
+            </p>
+          </div>
+          <div class="form-actions">
+            <button class="button" type="submit">Aceitar proposta</button>
+            <button id="recusar" class="link-button" type="button">Recusar proposta</button>
+          </div>
+          <p id="nome-nota" class="hint">
+            Ficam registrados o nome, a data e a concordância. Não é assinatura digital
+            certificada.
+          </p>
+        </form>
+        <div id="decisao" class="signed" role="status" tabindex="-1" hidden>
+          <p id="assinado" class="signed-name text-figure-1"></p>
+          <span class="signed-line"></span>
+          <p class="signed-when">
+            <svg class="icon is-accepted-icon" viewBox="0 0 20 20" aria-hidden="true">
+              <path pathLength="1" d="m4 10.5 4 4 8-9" />
+            </svg>
+            <svg class="icon is-refused-icon" aria-hidden="true">
+              <use href="#i-recusado" />
+            </svg>
+            <span id="decisao-quando"></span>
+          </p>
+          <p id="decisao-nota" class="signed-note"></p>
+        </div>
+        <div class="print-only print-sign">
+          <span>Nome e assinatura</span>
+          <span>Data</span>
+        </div>
+      </section>
+    </div>
+
+    <main id="conteudo" class="paper on-surface" tabindex="-1" data-when="situacao:aberta|aceita|recusada|vencida|substituida|supressao|encerrada|falha|grande">
+      <section aria-labelledby="h-incluido">
+        <h2 id="h-incluido" class="text-title-2">O que está incluído</h2>
+        <div id="etapas"></div>
+      </section>
+      <section class="terms-block" aria-labelledby="h-condicoes">
+        <h2 id="h-condicoes" class="text-title-2">Condições</h2>
+        <p id="condicoes" class="terms"></p>
+      </section>
+      <section class="terms-block" aria-labelledby="h-contato">
+        <h2 id="h-contato" class="text-title-2">Dúvidas</h2>
+        <p class="num">
+          Fale com a Reformas Horizonte: <a class="nowrap" href="tel:+551100000000">(11) 0000-0000</a> ou
+          <a href="mailto:contato@exemplo.com.br">contato@exemplo.com.br</a>.
+        </p>
+      </section>
+      <footer class="proposal-foot">
+        <button id="imprimir" class="button button-secondary" type="button">
+          Imprimir ou salvar em PDF
+        </button>
+        <p class="text-caption">Feita com ObraFlux</p>
+      </footer>
+    </main>
+
+    <dialog id="recusa" class="dialog on-surface" aria-labelledby="recusa-titulo">
+      <form method="dialog" class="stack">
+        <h2 id="recusa-titulo" class="text-title-2">Recusar a proposta?</h2>
+        <p>A Reformas Horizonte recebe um aviso e pode preparar outra versão.</p>
+        <label class="control form"
+          ><span class="field-label">Nome completo</span
+          ><input id="recusa-nome" class="field" autocomplete="name" maxlength="160" required
+        /></label>
+        <label class="control form"
+          ><span class="field-label">Motivo <span class="hint">(opcional)</span></span
+          ><textarea class="field" maxlength="1000"></textarea>
+        </label>
+        <div class="form-actions">
+          <button class="button button-danger" value="recusar">Recusar proposta</button>
+          <button class="button button-secondary" value="voltar" formnovalidate autofocus>
+            Voltar
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="apoio.js"></script>
+    <script src="proposta.js"></script>
+    <script src="proposta-b.js"></script>
+  </body>
+</html>

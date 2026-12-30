@@ -1,0 +1,232 @@
+/*
+ * A interface usa as mesmas folhas dos padrões aprovados (Fase 1). Enquanto os protótipos
+ * existirem, eles são a fonte única; quando saírem, estes arquivos passam para esta pasta.
+ */
+@import '../../../docs/telas/prototipos/tokens.css';
+@import '../../../docs/telas/prototipos/base.css';
+@import '../../../docs/telas/prototipos/componentes.css';
+
+/* o que só existe na interface de verdade */
+.auth-sheet .form {
+  max-width: none;
+}
+
+.auth-sheet .form-actions {
+  display: grid;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+.auth-links a,
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+
+.banner {
+  margin-bottom: var(--space-5);
+}
+
+/* no Safari, um e-mail comprido alargava a coluna: ela nunca passa da tela */
+.banner {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.banner .notice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* de onde a tela veio, na linha de cima do título */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  margin: calc(-1 * var(--space-3)) 0 0 -4px;
+  color: inherit;
+  font-size: var(--text-ui-size);
+  font-weight: 600;
+}
+
+.toolbar-search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+
+/* a ação da tela fica no fim da barra da lista */
+.toolbar > .button {
+  margin-left: auto;
+}
+
+@media (max-width: 47.99rem) {
+  .toolbar > * {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}
+
+/* na lista, o valor e a situação à direita, em colunas que não dançam */
+.list-aside {
+  display: grid;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 47.99rem) {
+  .list-aside {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    text-align: left;
+  }
+}
+
+.list-aside b {
+  font-weight: 600;
+}
+
+/* a escolha feita, no lugar do campo */
+.picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--target-min);
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-divider);
+  border-radius: var(--radius-control);
+  background: var(--color-band);
+  overflow-wrap: anywhere;
+}
+
+.options {
+  display: grid;
+  border: var(--border-width) solid var(--color-divider);
+  border-radius: var(--radius-control);
+  overflow: clip;
+}
+
+.options button {
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.options button + button {
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .options button:hover {
+    background: var(--color-row-hover);
+  }
+}
+
+/* texto que a pessoa escreveu em várias linhas */
+.notes {
+  max-width: var(--measure);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* telas irmãs, na moldura: as mesmas formas da navegação de cima */
+.frame-tabs {
+  display: flex;
+  gap: var(--space-1);
+  /* o nome da primeira fica no prumo do título */
+  margin-left: -14px;
+}
+
+.frame-tabs a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding-inline: 14px;
+  border-radius: var(--radius-control);
+  color: var(--color-on-frame-muted);
+  font-size: var(--text-ui-size);
+  font-weight: 500;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frame-tabs a[aria-current] {
+  background: var(--color-frame-selected);
+  color: var(--color-on-frame);
+  font-weight: 650;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .frame-tabs a:not([aria-current]):hover {
+    background: var(--color-frame-hover);
+    color: var(--color-on-frame);
+  }
+}
+
+/* cinco destinos num celular pequeno: a letra estreita não deixa um nome encostar no outro */
+.app-bottom span {
+  font-stretch: 86%;
+}
+
+@media (max-width: 47.99rem) {
+  .frame-tabs {
+    flex-basis: 100%;
+  }
+}
+
+.list-foot {
+  margin-top: var(--space-5);
+}
+
+/* fechamento: a obra embaixo do nome, e o total depois do traço */
+.closing {
+  max-width: 44rem;
+}
+
+.closing tbody .hint {
+  display: block;
+}
+
+.closing tfoot tr {
+  border-top: 2px solid var(--color-text);
+}
+
+.closing :is(td, tfoot th) {
+  white-space: nowrap;
+}
+
+.closing .right {
+  padding-left: var(--space-4);
+}
+
+.closing-filters {
+  width: 100%;
+}
+
+/* a chave e os códigos da segunda etapa: para copiar sem errar */
+.secret-key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

@@ -1,0 +1,800 @@
+/*
+ * Editor de orçamento (T077): quanto custa, por quanto vendo e quanto sobra? O que se digita tem uma
+ * linha embaixo, como no talão de orçamento de papel; o que a tela calcula não tem.
+ */
+.editor-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-5);
+  width: 100%;
+  max-width: calc(var(--content-width) + 2 * var(--space-6));
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  color: var(--color-on-frame);
+}
+
+.editor-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.editor-actions {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: var(--space-2);
+}
+
+.editor-meta,
+.editor-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+}
+
+.editor-meta {
+  grid-column: 1 / -1;
+}
+
+.editor-facts {
+  font-size: var(--text-ui-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-facts > div {
+  display: flex;
+  gap: 6px;
+}
+
+.editor-facts dt {
+  flex: none;
+  color: var(--color-on-frame-muted);
+}
+
+.editor-facts dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.editor-meta .link-button {
+  color: var(--color-on-frame);
+}
+
+.editor-notices {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.editor-notices:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.editor-notices ul {
+  list-style: disc;
+  padding-left: 1.25em;
+}
+
+.is-locked :is(.when-open) {
+  display: none;
+}
+
+/* ---- composição A: a planilha ---- */
+
+.budget {
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget thead th {
+  position: sticky;
+  top: var(--topbar-height);
+  z-index: 1;
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  background: var(--color-surface);
+}
+
+.budget th.right,
+.budget td.right {
+  padding-right: var(--space-3);
+}
+
+.budget :is(th, td) {
+  padding: 0 var(--space-3) 0 0;
+  vertical-align: top;
+}
+
+.budget .col-kind {
+  width: 8.75rem;
+}
+
+.budget .col-quantity {
+  width: 6.75rem;
+}
+
+.budget .col-unit {
+  width: 5.75rem;
+}
+
+.budget .col-cost {
+  width: 7.5rem;
+}
+
+.budget .col-total {
+  width: 7.75rem;
+}
+
+.budget .col-remove {
+  width: var(--target-min);
+}
+
+.budget tbody tr {
+  border-top: 0;
+}
+
+.stage-row > * {
+  padding-top: var(--space-5);
+}
+
+.stage-row td {
+  color: var(--color-text-muted);
+  font-size: var(--text-ui-size);
+  line-height: var(--target-min);
+}
+
+.stage-row td b {
+  color: var(--color-text);
+}
+
+/* célula: parece texto numa linha; ao entrar, ganha o contorno de campo */
+.cell {
+  display: block;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 11px 0 10px;
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  border-radius: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-ui-size);
+  line-height: 1.375rem;
+  resize: none;
+}
+
+textarea.cell {
+  field-sizing: content;
+  overflow: hidden;
+}
+
+.cell.right {
+  text-align: right;
+}
+
+.cell.is-stage {
+  font-size: var(--text-title-2-size);
+  line-height: var(--text-title-2-line);
+  font-weight: 700;
+  font-stretch: var(--width-narrow);
+  padding-block: 7px 8px;
+}
+
+.cell::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.cell:focus {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cell:hover:not(:focus, :disabled) {
+    border-bottom-color: var(--color-action);
+    box-shadow: 0 1px 0 var(--color-action);
+  }
+}
+
+.cell[aria-invalid='true'] {
+  border-bottom-color: var(--color-danger);
+  box-shadow: 0 1px 0 var(--color-danger);
+}
+
+.cell-error {
+  display: block;
+  padding-top: 2px;
+  color: var(--color-danger);
+  font-size: var(--text-caption-size);
+  line-height: 1.125rem;
+  font-weight: 600;
+}
+
+.cell:disabled {
+  border-bottom-color: var(--color-divider);
+  color: var(--color-text);
+  opacity: 1;
+  appearance: none;
+}
+
+.cell-out {
+  display: block;
+  padding-block: 11px;
+  font-size: var(--text-ui-size);
+  line-height: 1.375rem;
+}
+
+.cell-out b {
+  font-weight: 600;
+}
+
+.add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: calc(-1 * var(--space-4));
+}
+
+.stage-list > section + section,
+.add-stage {
+  margin-top: var(--space-5);
+}
+
+/* no celular, uma linha por item; tocar abre o painel dele */
+.item-list {
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.item-list li {
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-4);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item-row b {
+  font-weight: 600;
+}
+
+.item-row .item-sum {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+}
+
+/* o motivo só ocupa lugar quando existe */
+.item-problem {
+  grid-column: 1 / -1;
+  color: var(--color-danger);
+  font-size: var(--text-caption-size);
+  font-weight: 600;
+}
+
+.item-problem:has(> :empty) {
+  display: none;
+}
+
+.item-row[data-open] {
+  background: var(--color-selected);
+  box-shadow: 0 0 0 var(--space-2) var(--color-selected);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item-row:hover:not([data-open]) {
+    background: var(--color-row-hover);
+    box-shadow: 0 0 0 var(--space-2) var(--color-row-hover);
+  }
+}
+
+.stage-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-title h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* preço: os três números que a pessoa controla e a conta que sai deles */
+.price {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  /* 27rem dos campos, 3 de intervalo e a conta: juntos têm a largura da planilha */
+  grid-template-columns: auto minmax(0, 42rem);
+  align-items: end;
+  justify-content: start;
+  gap: var(--space-4) var(--space-7);
+  margin-top: auto;
+  padding-block: var(--space-3) var(--space-4);
+  border-top: 2px solid var(--color-text);
+  background: var(--color-surface);
+}
+
+.paper > .price {
+  max-width: none;
+  margin-bottom: calc(-1 * var(--space-6));
+}
+
+/* orçamento curto: o preço fica no fim da folha, e não no meio dela */
+.paper:has(> .price) {
+  display: flex;
+  flex-direction: column;
+}
+
+.paper:has(> .price) > * {
+  width: 100%;
+}
+
+.stage-list,
+.budget {
+  margin-bottom: var(--space-2);
+}
+
+.paper:has(> .price) > #etapas {
+  margin-bottom: var(--space-6);
+}
+
+.price-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 8.5rem);
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.price-fields .field {
+  min-width: 0;
+  text-align: right;
+}
+
+.price-fields .field-label {
+  font-weight: 500;
+}
+
+/* o erro abre para cima: a conta embaixo não sai do lugar */
+.price-fields .control {
+  position: relative;
+}
+
+.price-fields .field-error {
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 1;
+  width: 16rem;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-danger-soft);
+}
+
+.price .statement .is-margin dd::before {
+  content: none;
+}
+
+.price.is-long .statement dd {
+  font-size: var(--text-title-3-size);
+  line-height: var(--text-title-3-line);
+}
+
+.price.is-long .statement .is-result dd {
+  font-size: var(--text-figure-2-size);
+  line-height: var(--text-figure-2-line);
+}
+
+@media (min-width: 62rem) {
+  .price.is-long .statement {
+    gap: 0;
+  }
+
+  .price.is-long .statement dd::before {
+    margin-right: var(--space-2);
+  }
+}
+
+.price-bar {
+  display: none;
+}
+
+@media (max-width: 61.99rem) {
+  .price {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+  }
+
+  .price-fields {
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    max-width: 32rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .editor-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+
+  .editor-actions {
+    order: 1;
+  }
+
+  .editor-actions .button {
+    flex: 1;
+  }
+
+  /* o total acompanha a lista; o preço completo fica no fim dela */
+  .price-bar {
+    position: fixed;
+    inset: auto 0 var(--bottombar-height);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-top: var(--border-width) solid var(--color-divider);
+    background: var(--color-surface);
+    font-variant-numeric: tabular-nums;
+    transition:
+      transform var(--dur-panel) var(--ease-drawer),
+      visibility var(--dur-panel);
+  }
+
+  .price-bar.is-away {
+    visibility: hidden;
+    transform: translateY(100%);
+    transition-duration: var(--dur-exit);
+  }
+
+  .price-bar p {
+    display: grid;
+  }
+
+  /* o número e a validade estão em "Dados da proposta" */
+  .editor-facts .is-detail {
+    display: none;
+  }
+
+  .paper > .price {
+    margin-bottom: 0;
+  }
+}
+
+body:has(.price) {
+  --toast-bottom: 7.5rem;
+}
+
+@media (max-width: 47.99rem) {
+  body:has(.price-bar) {
+    --toast-bottom: 5.5rem;
+  }
+}
+
+/* ---- painel de um item ---- */
+
+.item-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.item-form .field {
+  width: 100%;
+  min-width: 0;
+}
+
+.item-form textarea.field {
+  field-sizing: content;
+}
+
+.item-result {
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.item-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.item-foot .button-quiet {
+  --button-text: var(--color-danger);
+
+  margin-left: auto;
+}
+
+/* ---- composição B: o dinheiro primeiro ---- */
+
+.money {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.money-sum {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  align-items: end;
+  gap: var(--space-2) var(--space-7);
+  font-variant-numeric: tabular-nums;
+}
+
+.money-sum dt {
+  color: var(--color-on-frame-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+.money-sum .is-margin {
+  text-align: right;
+}
+
+.money.is-long .money-sum {
+  gap: var(--space-2) var(--space-5);
+}
+
+.money.is-long .is-total dd {
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+}
+
+.money.is-long .text-figure-2 {
+  font-size: var(--text-title-3-size);
+  line-height: var(--text-title-3-line);
+}
+
+/*
+ * O preço inteiro numa barra: o que é custo e o que sobra. A divisa é a margem, e puxá-la muda o
+ * preço. Não é a Régua: não tem traços, números nem amarelo, que só medem serviço.
+ */
+.split {
+  --split-at: 75%;
+
+  position: relative;
+  display: grid;
+  height: 56px;
+  border-radius: var(--radius-control);
+  overflow: clip;
+  background: var(--color-surface);
+  color: var(--color-text);
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.split-cost,
+.split-profit {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-4);
+  font-size: var(--text-ui-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.split-profit {
+  justify-content: end;
+}
+
+.split-cost {
+  background: var(--color-text);
+  color: var(--color-on-frame);
+  clip-path: inset(0 calc(100% - var(--split-at)) 0 0);
+  transition: clip-path var(--dur-panel) var(--ease-out);
+}
+
+/* a divisa, com um pegador que mostra que dá para puxar */
+.split-grip {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  pointer-events: none;
+  transform: translateX(var(--split-at));
+  transition: transform var(--dur-panel) var(--ease-out);
+}
+
+.split-grip::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  width: 4px;
+  background: var(--color-action);
+}
+
+.split-grip::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -11px;
+  width: 22px;
+  height: 28px;
+  border: 2px solid var(--color-surface);
+  border-radius: 6px;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) 6px 50% / 2px 12px no-repeat,
+    linear-gradient(var(--color-surface), var(--color-surface)) 10px 50% / 2px 12px no-repeat,
+    var(--color-action);
+  transform: translateY(-50%);
+}
+
+.split.is-dragging :is(.split-cost, .split-grip) {
+  transition: none;
+}
+
+.split input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.split:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--color-on-frame);
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-cost,
+  .split-grip,
+  .price-bar {
+    transition: none;
+  }
+}
+
+.money .price-fields .field-label {
+  color: var(--color-on-frame);
+}
+
+.money .field,
+.money .affix > span {
+  color: var(--color-text);
+}
+
+.money .price-fields .field-error {
+  color: var(--color-danger);
+}
+
+/* etapas: uma aberta por vez */
+.folds {
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.fold {
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.fold summary {
+  display: grid;
+  grid-template-columns: var(--icon-size) minmax(0, 1fr) 8rem 8rem;
+  align-items: center;
+  gap: 0 var(--space-3);
+  min-height: 68px;
+  padding-block: var(--space-2);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold summary .icon {
+  transform: rotate(-90deg);
+  transition: transform var(--dur-menu) var(--ease-out);
+}
+
+.fold[open] summary .icon {
+  transform: none;
+}
+
+.fold-value {
+  display: grid;
+  text-align: right;
+}
+
+.fold-value b {
+  font-weight: 600;
+}
+
+.fold-body {
+  padding: 0 0 var(--space-4) calc(var(--icon-size) + var(--space-3));
+}
+
+@supports (interpolate-size: allow-keywords) {
+  .fold {
+    interpolate-size: allow-keywords;
+  }
+
+  .fold::details-content {
+    height: 0;
+    overflow: clip;
+    overflow-clip-margin: var(--space-2);
+    transition:
+      height var(--dur-dialog) var(--ease-out),
+      content-visibility var(--dur-dialog) allow-discrete;
+  }
+
+  .fold[open]::details-content {
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold summary .icon,
+  .fold::details-content {
+    transition: none;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  /* em cima, o preço e a margem; embaixo, do que ele é feito */
+  .money-sum {
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .money-sum > :last-child {
+    grid-area: 1 / 2;
+  }
+
+  .money-sum > :nth-child(3) {
+    text-align: right;
+  }
+
+  /* acima de cem milhões, um valor por linha */
+  .money.is-long .money-sum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .money.is-long .money-sum > * {
+    grid-area: auto;
+    text-align: left;
+  }
+
+  .fold summary {
+    grid-template-columns: var(--icon-size) minmax(0, 1fr) auto;
+  }
+
+  .fold-value.is-cost {
+    display: none;
+  }
+
+  .fold-body {
+    padding-left: 0;
+  }
+}

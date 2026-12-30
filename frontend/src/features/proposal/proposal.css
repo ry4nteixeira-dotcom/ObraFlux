@@ -1,0 +1,21 @@
+@import '../../../../docs/telas/prototipos/proposta.css';
+
+/* a grade da proposta é do <body>, como no protótipo: a raiz do React não entra nela */
+.proposal > #root {
+  display: contents;
+}
+
+@media screen and (min-width: 62rem) {
+  .cover {
+    min-height: 100vh;
+    max-height: 100vh;
+    /* tela baixa: o aceite continua ao alcance */
+    overflow-y: auto;
+  }
+}
+
+/* a folha de quem ainda espera, ou de quem abriu um link errado */
+.proposal-b > #root > .paper:only-child {
+  grid-column: 1 / -1;
+  min-height: 100vh;
+}

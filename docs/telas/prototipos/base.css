@@ -1,0 +1,456 @@
+/* Base comum dos protótipos: fonte, texto, foco, ícone e botão. */
+@font-face {
+  font-family: 'Archivo';
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('fonts/archivo-latin-wdth-normal.woff2') format('woff2-variations');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* a moldura é o fundo de tudo: é ela que aparece quando a página passa do fim */
+html {
+  background: var(--color-frame);
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+p,
+dd {
+  text-wrap: pretty;
+}
+
+/* títulos e resultados: a largura estreita da Archivo, como numeração de trena e placa de obra */
+.text-display,
+.text-title-1,
+.text-title-2,
+.text-figure-1,
+.text-figure-2 {
+  font-stretch: var(--width-narrow);
+}
+
+.text-display {
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: 750;
+}
+
+.text-title-1 {
+  font-size: var(--text-title-1-size);
+  line-height: var(--text-title-1-line);
+  font-weight: 750;
+  text-wrap: balance;
+}
+
+.text-title-2 {
+  font-size: var(--text-title-2-size);
+  line-height: var(--text-title-2-line);
+  font-weight: 700;
+}
+
+.text-title-3 {
+  font-size: var(--text-title-3-size);
+  line-height: var(--text-title-3-line);
+  font-weight: 650;
+}
+
+.text-figure-1 {
+  font-size: var(--text-figure-1-size);
+  line-height: var(--text-figure-1-line);
+  font-weight: 750;
+}
+
+.text-figure-2 {
+  font-size: var(--text-figure-2-size);
+  line-height: var(--text-figure-2-line);
+  font-weight: 700;
+}
+
+.text-ui {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+}
+
+.text-caption {
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  color: var(--color-text-muted);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+a {
+  color: var(--color-action);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* sobre a moldura o foco é branco; na folha, azul */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus-color, var(--color-focus));
+  outline-offset: var(--focus-offset);
+}
+
+.on-frame {
+  --focus-color: var(--color-on-frame);
+  --fresh-color: var(--color-frame-selected);
+}
+
+.on-surface {
+  --focus-color: var(--color-focus);
+  --fresh-color: var(--color-selected);
+}
+
+.skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 4;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* ícones desenhados em 20 × 20: o traço de 2 acompanha o texto de peso 500 a 600 */
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* botão: cada variante só troca as cores, e a moldura tem as dela */
+.button {
+  --button-background: var(--color-action);
+  --button-text: var(--color-on-action);
+  --button-edge: transparent;
+  --button-hover: var(--color-action-hover);
+  --button-pressed: var(--color-action-pressed);
+
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--button-edge);
+  border-radius: var(--radius-control);
+  background: var(--button-background);
+  color: var(--button-text);
+  font: inherit;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* sem transição de cor: ao reabilitar, o texto branco apareceria sobre o fundo cinza */
+  transition: transform var(--dur-press) var(--ease-out);
+}
+
+.button-secondary {
+  --button-background: var(--color-surface);
+  --button-text: var(--color-action);
+  --button-edge: var(--color-border);
+  --button-hover: var(--color-row-hover);
+  --button-pressed: var(--color-selected);
+}
+
+.button-danger {
+  --button-background: var(--color-danger);
+  --button-text: var(--color-on-danger);
+  --button-hover: var(--color-danger-hover);
+  --button-pressed: var(--color-danger-pressed);
+}
+
+.on-frame .button {
+  --button-background: var(--color-surface);
+  --button-text: var(--color-action);
+  --button-hover: var(--color-selected);
+  --button-pressed: var(--color-selected);
+}
+
+.on-frame .button-secondary {
+  --button-background: var(--color-frame);
+  --button-text: var(--color-on-frame);
+  --button-edge: var(--color-on-frame-line);
+  --button-hover: var(--color-frame-hover);
+  --button-pressed: var(--color-frame-selected);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--button-hover);
+  }
+}
+
+.button:active {
+  background: var(--button-pressed);
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  border-color: transparent;
+  background: var(--color-disabled-background);
+  color: var(--color-disabled-text);
+  cursor: default;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:active {
+    transform: none;
+  }
+}
+
+/* campo: 16 px no celular evita o zoom automático do iOS */
+.field {
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-label {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 600;
+}
+
+/* o nome apoiado num pedaço de trena */
+.brand {
+  display: grid;
+  align-content: center;
+  justify-self: start;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  margin-left: var(--space-5);
+  color: var(--color-on-frame);
+  font-size: var(--text-title-2-size);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: var(--width-narrow);
+  text-decoration: none;
+}
+
+.brand::after {
+  content: '';
+  height: 7px;
+  background:
+    linear-gradient(to left, var(--color-on-tape) 1px, transparent 1px) 0 0 / calc(100% / 3) 100%,
+    linear-gradient(to left, var(--color-on-tape) 1px, transparent 1px) 0 100% / calc(100% / 15) 3px
+      repeat-x,
+    var(--color-tape);
+}
+
+/* folha */
+.paper {
+  flex: 1;
+  padding-block: var(--space-6);
+  border-top-left-radius: var(--radius-sheet);
+  background: var(--color-surface);
+}
+
+.paper > * {
+  max-width: calc(var(--content-width) + 2 * var(--space-6));
+  padding-inline: var(--space-6);
+}
+
+@media (max-width: 47.99rem) {
+  .paper {
+    padding-block: var(--space-5);
+    border-top-right-radius: var(--radius-sheet);
+  }
+
+  .paper > * {
+    padding-inline: var(--space-4);
+  }
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+/* tabelas */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+}
+
+th,
+td {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+thead th {
+  padding-block: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+}
+
+tbody tr {
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+th.right,
+td.right {
+  padding-right: 0;
+  text-align: right;
+}
+
+/*
+ * Troca de tela (MOTION_GUIDELINES §3). A moldura não se move: a folha desliza do lugar antigo ao
+ * novo, abrindo mais ou menos azul, e só o que está escrito troca. O texto antigo sai antes de o
+ * novo entrar, para os dois não se misturarem. Sem suporte do navegador, a tela troca na hora.
+ */
+.app-top,
+.topbar {
+  view-transition-name: moldura;
+}
+
+.paper {
+  view-transition-name: folha;
+}
+
+.brand {
+  view-transition-name: marca;
+}
+
+::view-transition {
+  background: var(--color-frame);
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--dur-screen);
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(*) {
+  animation-duration: calc(var(--dur-screen) * 0.35);
+}
+
+::view-transition-new(*) {
+  animation-duration: calc(var(--dur-screen) * 0.75);
+  animation-delay: calc(var(--dur-screen) * 0.25);
+}
+
+/* a folha é um objeto só: continua branca enquanto o texto dela troca, e o desenho não estica */
+::view-transition-group(folha) {
+  overflow: clip;
+  border-top-left-radius: var(--radius-sheet);
+  background: var(--color-surface);
+}
+
+::view-transition-old(folha),
+::view-transition-new(folha) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+/* a marca e a trena passam por cima da moldura e da folha */
+::view-transition-group(marca),
+::view-transition-group(trena) {
+  z-index: 1;
+}
+
+/* o que é a mesma coisa nas duas telas não some no meio do caminho */
+::view-transition-old(trena),
+::view-transition-new(trena),
+::view-transition-old(marca),
+::view-transition-new(marca),
+::view-transition-old(moldura),
+::view-transition-new(moldura),
+::view-transition-old(*.mesma-linha),
+::view-transition-new(*.mesma-linha) {
+  animation-duration: var(--dur-screen);
+  animation-delay: 0ms;
+}
+
+/* quem acaba de entrar vê a marca chegar ao canto, e só então os destinos ao lado dela */
+::view-transition-new(moldura):only-child {
+  animation-duration: calc(var(--dur-screen) * 0.5);
+  animation-delay: calc(var(--dur-screen) * 0.5);
+}
+
+@media (max-width: 47.99rem) {
+  ::view-transition-group(folha) {
+    border-top-right-radius: var(--radius-sheet);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+}

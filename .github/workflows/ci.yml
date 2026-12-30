@@ -1,0 +1,177 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Segredos no histórico (SEC-12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks em versão fixa, com o arquivo conferido
+        env:
+          VERSION: '8.30.1'
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          file="gitleaks_${VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/$file"
+          echo "$SHA256  $file" | sha256sum -c -
+          tar xzf "$file" gitleaks
+          ./gitleaks git --redact --no-banner --verbose "$GITHUB_WORKSPACE"
+
+  audit:
+    name: Dependências vulneráveis (SEC-15)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.32'
+          python-version: '3.13'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Auditar uv.lock e package-lock.json
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run python -m scripts.audit
+
+  backend:
+    name: API, com PostgreSQL 17
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.32'
+          python-version: '3.13'
+      # o teste do portão de auditoria usa o npm
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: ./.github/actions/postgres17
+      - run: uv sync --locked
+      - name: Papel restrito, bancos e migrações
+        id: ready
+        run: uv run python -m scripts.setup_local_db
+      - name: Testes
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: uv run pytest -q
+      - name: Ruff (inclui SQL montado com texto, SEC-27)
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Tipos
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: uv run mypy
+
+  web:
+    name: Interface
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.32'
+          python-version: '3.13'
+      - name: Instalar
+        id: ready
+        run: |
+          npm ci
+          cd ../backend && uv sync --locked
+      - name: Cliente da API sem diferença
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        working-directory: backend
+        run: |
+          uv run python -m scripts.export_openapi
+          git diff --exit-code -- ../frontend/src/lib/api/schema.d.ts
+      - name: ESLint e Prettier
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: |
+          npm run lint
+          npm run format:check
+      - name: Testes
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: npm test
+      - name: Tipos e build
+        id: build
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
+        run: npm run build
+      - name: JavaScript inicial até 200 KB (RNF-15)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: npm run size
+
+  e2e:
+    # uma fila por navegador: juntos, os três encostavam no tempo máximo
+    name: Ponta a ponta (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.11.32'
+          python-version: '3.13'
+      - uses: ./.github/actions/postgres17
+      - name: Preparar a API
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run python -m scripts.setup_local_db
+      - name: Compilar e testar
+        working-directory: frontend
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps "$BROWSER"
+          npm run e2e -- --project="$BROWSER"

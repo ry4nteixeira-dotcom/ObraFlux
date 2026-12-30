@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1f35b5" />
+    <title>Orçamento, composição B, ObraFlux</title>
+    <link rel="icon" type="image/svg+xml" href="icone.svg" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="componentes.css" />
+    <link rel="stylesheet" href="contas.css" />
+    <link rel="stylesheet" href="editor.css" />
+    <link rel="stylesheet" href="prototipo.css" />
+    <script src="prototipo.js" defer blocking="render"></script>
+  </head>
+  <body>
+    <script src="icones.js"></script>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <aside class="proto on-frame" aria-label="Controles do protótipo">
+      <p>Orçamento B</p>
+      <a href="editor-a.html">Ver a A</a>
+      <button type="button" popovertarget="situacoes">Situações</button>
+      <div id="situacoes" class="proto-states on-surface" popover>
+        <label class="control"
+          ><span class="field-label">Situação</span>
+          <select class="field" data-state="situacao">
+            <option value="rascunho">Rascunho</option>
+            <option value="novo">Orçamento novo</option>
+            <option value="invalido">Com erros nos campos</option>
+            <option value="falha">Falha ao salvar</option>
+            <option value="conflito">Alguém salvou antes</option>
+            <option value="enviado">Enviado, só leitura</option>
+            <option value="grande">50 etapas e 500 itens</option>
+            <option value="carregando">Carregando</option>
+            <option value="erro">Erro ao abrir</option>
+            <option value="sem-acesso">Sem permissão (campo)</option>
+          </select>
+        </label>
+      </div>
+      <a href="index.html">Telas</a>
+    </aside>
+
+    <div class="app">
+      <header class="app-top on-frame">
+        <a class="brand" href="painel-a.html">ObraFlux</a>
+        <nav class="app-nav" aria-label="Principal" data-when="situacao:rascunho|novo|invalido|falha|conflito|enviado|grande|carregando|erro">
+          <a href="painel-a.html">Painel</a>
+          <a href="obra.html">Obras</a>
+          <a href="editor-b.html" aria-current="page">Orçamentos</a>
+          <a href="#conteudo">Financeiro</a>
+        </nav>
+        <button type="button" class="account-button" popovertarget="conta">
+          Paulo Lima <small>Reformas Horizonte</small>
+        </button>
+        <nav id="conta" popover class="menu on-surface" aria-label="Conta">
+          <a href="#conteudo">Clientes</a>
+          <a href="#conteudo">Profissionais</a>
+          <a href="#conteudo">Pessoas e convites</a>
+          <a href="#conteudo">Dados da empresa</a>
+          <button type="button">Sair</button>
+        </nav>
+      </header>
+
+      <div class="editor-head on-frame">
+        <h1 class="text-title-1" data-when="situacao:rascunho|novo|invalido|falha|conflito|enviado|grande">Reforma do apartamento 302</h1>
+        <h1 class="text-title-1" data-when="situacao:carregando|erro|sem-acesso">Orçamento</h1>
+        <div class="editor-actions" data-when="situacao:rascunho|novo|invalido|falha|conflito|grande">
+          <button id="salvar" class="button button-secondary" type="button">Salvar</button>
+          <button id="enviar" class="button" type="button">Enviar proposta</button>
+        </div>
+        <div class="editor-actions" data-when="situacao:enviado">
+          <a class="button button-secondary" href="proposta-a.html">Ver a proposta</a>
+          <button class="button" type="button">Criar revisão</button>
+        </div>
+        <div class="editor-meta" data-when="situacao:rascunho|novo|invalido|falha|conflito|enviado|grande">
+          <dl class="editor-facts">
+            <div>
+              <dt>Cliente</dt>
+              <dd>Marina Costa</dd>
+            </div>
+            <div class="is-detail">
+              <dt>Orçamento</dt>
+              <dd>14, revisão 2</dd>
+            </div>
+            <div class="is-detail">
+              <dt>Vale até</dt>
+              <dd>08/12/2026</dd>
+            </div>
+            <div>
+              <dt class="sr-only">Situação</dt>
+              <dd><span id="salvo" role="status">Salvo às 14:32</span></dd>
+            </div>
+          </dl>
+          <button class="link-button when-open" type="button" data-open="dados">
+            Dados da proposta
+          </button>
+        </div>
+        <div class="money" data-when="situacao:rascunho|novo|invalido|falha|conflito|enviado|grande">
+          <dl class="money-sum">
+            <div class="is-total">
+              <dt>Total para o cliente</dt>
+              <dd class="text-figure-1"><span data-out="total"></span></dd>
+            </div>
+            <div>
+              <dt>Custo</dt>
+              <dd class="text-figure-2"><span data-out="cost"></span></dd>
+            </div>
+            <div>
+              <dt>Lucro previsto</dt>
+              <dd class="text-figure-2"><span data-out="profit"></span></dd>
+            </div>
+            <div class="is-margin">
+              <dt>Margem efetiva</dt>
+              <dd class="text-figure-2"><span data-out="effective"></span></dd>
+            </div>
+          </dl>
+          <div id="divisa" class="split">
+            <span class="split-profit" aria-hidden="true">Lucro</span>
+            <span class="split-cost" aria-hidden="true">Custo</span>
+            <i class="split-grip"></i>
+            <input
+              id="divisa-margem"
+              type="range"
+              min="0"
+              max="90.9"
+              step="0.1"
+              aria-label="Margem desejada, puxando a divisa entre custo e lucro"
+            />
+          </div>
+            <div class="price-fields">
+            <div class="control">
+              <label class="field-label" for="margem">Margem desejada</label>
+              <span class="affix is-after">
+                <input id="margem" class="field" data-rate="margin" inputmode="decimal" autocomplete="off" aria-describedby="margem-erro" />
+                <span aria-hidden="true">%</span>
+              </span>
+              <p id="margem-erro" class="field-error" role="alert" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg><span></span>
+              </p>
+            </div>
+            <div class="control">
+              <label class="field-label" for="markup">Markup</label>
+              <span class="affix is-after">
+                <input id="markup" class="field" data-rate="markup" inputmode="decimal" autocomplete="off" aria-describedby="markup-erro" />
+                <span aria-hidden="true">%</span>
+              </span>
+              <p id="markup-erro" class="field-error" role="alert" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg><span></span>
+              </p>
+            </div>
+            <div class="control">
+              <label class="field-label" for="desconto">Desconto</label>
+              <span class="affix">
+                <span aria-hidden="true">R$</span>
+                <input id="desconto" class="field" data-rate="discount" inputmode="decimal" autocomplete="off" aria-describedby="desconto-erro" />
+              </span>
+              <p id="desconto-erro" class="field-error" role="alert" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg><span></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <main id="conteudo" class="paper on-surface" tabindex="-1">
+        <div data-when="situacao:carregando">
+          <div class="stack" role="status">
+            <span class="sr-only">Carregando o orçamento</span>
+            <span class="skeleton is-row"></span>
+            <span class="skeleton is-row"></span>
+            <span class="skeleton is-row"></span>
+          </div>
+        </div>
+        <div data-when="situacao:erro">
+          <div class="stack">
+            <div class="notice notice-danger" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg>
+              <div>
+                <strong>Não foi possível abrir o orçamento.</strong> Confira a conexão e tente de
+                novo. Código 0f9c41d2.
+              </div>
+            </div>
+            <button type="button" class="button button-secondary">Tentar de novo</button>
+          </div>
+        </div>
+        <div data-when="situacao:sem-acesso">
+          <div class="empty">
+            <h2 class="text-title-3">Orçamentos não fazem parte do seu acesso</h2>
+            <p>Quem está no campo registra a equipe e o progresso em Hoje.</p>
+            <a class="button" href="hoje-a.html">Abrir Hoje</a>
+          </div>
+        </div>
+        <div class="editor-notices" data-when="situacao:rascunho|novo|invalido|falha|conflito|enviado|grande">
+          <div id="falha" class="notice notice-danger" role="alert" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg>
+            <div>
+              <strong>Não foi possível salvar.</strong> O que você digitou continua aqui. Confira a
+              conexão e salve de novo.
+            </div>
+          </div>
+          <div id="pendente" class="notice notice-danger" role="alert" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg>
+            <div>
+              <strong>Falta pouco para enviar.</strong>
+              <ul id="pendencias"></ul>
+            </div>
+          </div>
+          <div class="notice" data-when="situacao:enviado">
+            <svg class="icon" aria-hidden="true"><use href="#i-enviar" /></svg>
+            <div>
+              Proposta enviada em 23/11/2026, esperando a decisão de Marina Costa. Para mudar algum
+              valor, crie uma revisão: o link antigo avisa que há versão nova.
+            </div>
+          </div>
+        </div>
+        <div data-when="situacao:novo">
+          <div class="empty">
+            <h2 class="text-title-3">Comece pela primeira etapa</h2>
+            <p>
+              Divida o serviço como a obra vai andar: demolição, alvenaria, pintura. As etapas do
+              orçamento viram as etapas da obra.
+            </p>
+            <button id="primeira" class="button" type="button">Adicionar etapa</button>
+          </div>
+        </div>
+        <div id="etapas" data-when="situacao:rascunho|novo|invalido|falha|conflito|enviado|grande"></div>
+      </main>
+
+      <nav class="app-bottom on-frame" aria-label="Principal no celular" data-when="situacao:rascunho|novo|invalido|falha|conflito|enviado|grande|carregando|erro">
+        <a href="painel-a.html"
+          ><svg class="icon" aria-hidden="true"><use href="#i-painel" /></svg><span>Painel</span></a
+        >
+        <a href="obra.html"
+          ><svg class="icon" aria-hidden="true"><use href="#i-obras" /></svg><span>Obras</span></a
+        >
+        <a href="editor-b.html" aria-current="page"
+          ><svg class="icon" aria-hidden="true"><use href="#i-orcamentos" /></svg
+          ><span>Orçamentos</span></a
+        >
+        <a href="#conteudo"
+          ><svg class="icon" aria-hidden="true"><use href="#i-financeiro" /></svg
+          ><span>Financeiro</span></a
+        >
+        <button type="button" popovertarget="conta">
+          <svg class="icon" aria-hidden="true"><use href="#i-mais" /></svg><span>Mais</span>
+        </button>
+      </nav>
+    </div>
+
+    <dialog id="item" class="drawer on-surface" aria-labelledby="item-titulo">
+      <form id="item-form" class="item-form" method="dialog">
+        <div class="item-head">
+          <div>
+            <h2 id="item-titulo" class="text-title-2"></h2>
+            <p id="item-etapa" class="text-caption num"></p>
+          </div>
+          <button class="icon-button" aria-label="Fechar">
+            <svg class="icon" aria-hidden="true"><use href="#i-fechar" /></svg>
+          </button>
+        </div>
+        <label class="control"
+          ><span class="field-label">Descrição</span
+          ><textarea class="field" name="description" rows="2" maxlength="300"></textarea>
+        </label>
+        <label class="control"
+          ><span class="field-label">Tipo</span>
+          <select class="field" name="category">
+            <option value="material">Material</option>
+            <option value="labor">Mão de obra</option>
+            <option value="equipment">Equipamento</option>
+            <option value="subcontract">Terceirizado</option>
+            <option value="other">Outro</option>
+          </select>
+        </label>
+        <div class="item-pair">
+          <label class="control"
+            ><span class="field-label">Quantidade</span
+            ><input class="field" name="quantity" inputmode="decimal" autocomplete="off"
+          /></label>
+          <label class="control"
+            ><span class="field-label">Unidade</span
+            ><input class="field" name="unit" maxlength="10" autocomplete="off"
+          /></label>
+        </div>
+        <label class="control"
+          ><span class="field-label">Custo unitário</span>
+          <span class="affix"
+            ><span aria-hidden="true">R$</span
+            ><input class="field" name="cost" inputmode="decimal" autocomplete="off"
+          /></span>
+        </label>
+        <dl class="statement item-result">
+          <div>
+            <dt>Custo do item</dt>
+            <dd><b id="item-custo"></b></dd>
+          </div>
+          <div>
+            <dt>Preço para o cliente</dt>
+            <dd class="text-figure-2"><span id="item-preco"></span></dd>
+          </div>
+        </dl>
+        <div class="item-foot">
+          <button class="button button-secondary" type="button" data-move="-1">Anterior</button>
+          <button class="button button-secondary" type="button" data-move="1">Próximo</button>
+          <button class="button button-quiet" type="button" data-remove>Excluir item</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dados" class="dialog on-surface" aria-labelledby="dados-titulo">
+      <form method="dialog" class="stack">
+        <h2 id="dados-titulo" class="text-title-2">Dados da proposta</h2>
+        <label class="control form"
+          ><span class="field-label">Título</span
+          ><input class="field" maxlength="160" required value="Reforma do apartamento 302"
+        /></label>
+        <label class="control form"
+          ><span class="field-label">Cliente</span>
+          <select class="field">
+            <option>Marina Costa</option>
+            <option>Café Mirante</option>
+            <option>Condomínio Residencial Ilha Verde</option>
+          </select>
+        </label>
+        <label class="control form"
+          ><span class="field-label">Vale até</span
+          ><input class="field" type="date" required value="2026-12-08"
+        /></label>
+        <label class="control form"
+          ><span class="field-label">Condições <span class="hint">(opcional)</span></span
+          ><textarea class="field" rows="4" maxlength="5000">
+Pagamento em três parcelas mensais, a primeira no aceite.</textarea
+          >
+        </label>
+        <div class="form-actions">
+          <button class="button">Usar estes dados</button>
+          <button class="button button-secondary" value="voltar" formnovalidate>Voltar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="envio" class="dialog on-surface" aria-labelledby="envio-titulo">
+      <form method="dialog" class="stack">
+        <h2 id="envio-titulo" class="text-title-2">Enviar a proposta para Marina Costa?</h2>
+        <p>
+          O cliente recebe o link e vê só descrição, quantidade e preço. Depois de enviado, o
+          orçamento não muda mais: para alterar, crie uma revisão.
+        </p>
+        <div class="form-actions">
+          <button class="button" value="enviar">Enviar proposta</button>
+          <button class="button button-secondary" value="voltar" autofocus>Voltar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="conflito" class="dialog on-surface" aria-labelledby="conflito-titulo">
+      <form method="dialog" class="stack">
+        <h2 id="conflito-titulo" class="text-title-2">Ana Prado salvou antes de você</h2>
+        <p>
+          Este orçamento mudou às 14:40, depois que você abriu. Para continuar, carregue a versão
+          nova. O que você digitou aqui não foi salvo.
+        </p>
+        <div class="form-actions">
+          <button class="button" value="recarregar">Carregar a versão nova</button>
+          <button class="button button-secondary" value="voltar" autofocus>
+            Voltar e copiar o que digitei
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="aviso" class="toast" popover="manual" role="status"></div>
+
+    <script src="padroes.js"></script>
+    <script src="apoio.js"></script>
+    <script src="editor.js"></script>
+    <script src="editor-b.js"></script>
+  </body>
+</html>

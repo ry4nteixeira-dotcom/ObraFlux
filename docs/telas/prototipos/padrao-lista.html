@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1f35b5" />
+    <title>Lista, ObraFlux</title>
+    <link rel="icon" type="image/svg+xml" href="icone.svg" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="componentes.css" />
+    <link rel="stylesheet" href="prototipo.css" />
+    <script src="prototipo.js" defer blocking="render"></script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-atencao" viewBox="0 0 20 20"><path d="M10 3 18 17H2L10 3Zm0 5v4m0 2.5v.5" /></symbol>
+      <symbol id="i-feito" viewBox="0 0 20 20"><path d="m4 10.5 4 4 8-9" /></symbol>
+      <symbol id="i-espera" viewBox="0 0 20 20"><path d="M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM10 6.5V10l2.5 1.5" /></symbol>
+      <symbol id="i-painel" viewBox="0 0 20 20"><path d="M3 3h6v7H3zM13 3h4v4h-4zM13 11h4v6h-4zM3 14h6v3H3z" /></symbol>
+      <symbol id="i-obras" viewBox="0 0 20 20"><path d="M3 17V9l7-6 7 6v8h-4v-5H7v5H3Z" /></symbol>
+      <symbol id="i-orcamentos" viewBox="0 0 20 20"><path d="M4.5 2.5h11v15h-11zM8 6.5h4M8 10.5h.01M12 10.5h.01M8 14h.01M12 14h.01" /></symbol>
+      <symbol id="i-financeiro" viewBox="0 0 20 20"><path d="M2.5 4.5h15v11h-15zM10 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /></symbol>
+      <symbol id="i-hoje" viewBox="0 0 20 20"><path d="M3 5h14v12H3zM3 9h14M7 2.5V6M13 2.5V6" /></symbol>
+      <symbol id="i-mais" viewBox="0 0 20 20"><path stroke-width="3" d="M4 10h.01M10 10h.01M16 10h.01" /></symbol>
+    </svg>
+    <div class="app">
+      <header class="app-top on-frame">
+        <a class="brand" href="componentes.html">ObraFlux</a>
+        <nav class="app-nav is-wide-only" aria-label="Protótipos">
+          <a href="componentes.html">Componentes</a>
+          <a href="navegacao.html">Navegação</a>
+          <a href="padrao-lista.html" aria-current="page">Lista</a>
+          <a href="padrao-formulario.html">Formulário</a>
+          <a href="padrao-detalhe.html">Detalhe</a>
+          <a href="padrao-dialogo.html">Diálogo</a>
+        </nav>
+        <button type="button" class="account-button" popovertarget="prototipos">Protótipos</button>
+        <nav id="prototipos" popover class="menu on-surface" aria-label="Todos os protótipos">
+          <a href="index.html">Todas as telas</a>
+          <a href="componentes.html">Componentes</a>
+          <a href="navegacao.html">Navegação</a>
+          <a href="padrao-lista.html">Lista</a>
+          <a href="padrao-formulario.html">Formulário</a>
+          <a href="padrao-detalhe.html">Detalhe</a>
+          <a href="padrao-dialogo.html">Diálogo</a>
+          <a href="amostra.html">Amostra da direção</a>
+          <a href="obra.html">Visão geral da obra</a>
+        </nav>
+      </header>
+      <div class="page-head">
+        <div>
+          <h1 class="text-title-1">Lista</h1>
+          <p>Título, ação principal, filtros, linhas e páginas. Exemplo: clientes.</p>
+        </div>
+      </div>
+      <main id="conteudo" class="paper on-surface">
+        <section class="section stack">
+          <h2 class="text-title-2">Conteúdo</h2>
+          <form class="toolbar" role="search">
+            <label class="control"><span class="field-label">Buscar por nome</span><input class="field" type="search" /></label>
+            <label class="control"><span class="field-label">Situação</span><select class="field"><option>Ativos</option><option>Arquivados</option></select></label>
+            <button type="button" class="button button-secondary">Buscar</button>
+            <button type="button" class="button">Cadastrar cliente</button>
+          </form>
+          <ul class="list">
+            <li>
+              <span class="list-main"><a href="padrao-detalhe.html">Marina Alves</a><span class="hint">Apartamento 302, Rua das Acácias</span></span>
+              <span class="status status-ok"><svg class="icon" aria-hidden="true"><use href="#i-feito" /></svg> Ativo</span>
+            </li>
+            <li>
+              <span class="list-main"><a href="padrao-detalhe.html">Condomínio Jardim das Palmeiras do Alto da Boa Vista, torre B, administração</a><span class="hint">adm@exemplo.com.br</span></span>
+              <span class="status status-ok"><svg class="icon" aria-hidden="true"><use href="#i-feito" /></svg> Ativo</span>
+            </li>
+            <li>
+              <span class="list-main"><a href="padrao-detalhe.html">João Pereira</a><span class="hint">Sem e-mail</span></span>
+              <span class="status status-ok"><svg class="icon" aria-hidden="true"><use href="#i-feito" /></svg> Ativo</span>
+            </li>
+          </ul>
+          <nav class="pager" aria-label="Páginas">
+            <span class="hint">1 a 3 de 128</span>
+            <span class="row"><button class="button button-secondary" disabled>Anterior</button><button class="button button-secondary">Próxima</button></span>
+          </nav>
+        </section>
+        <section class="section stack">
+          <h2 class="text-title-2">Carregando</h2>
+          <p class="sr-only" role="status">Carregando clientes</p>
+          <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+        </section>
+        <section class="section stack">
+          <h2 class="text-title-2">Vazia pela primeira vez</h2>
+          <div class="empty"><p class="text-title-3">Nenhum cliente ainda</p>
+            <p>Cadastre o primeiro cliente para montar um orçamento.</p><button class="button">Cadastrar cliente</button></div>
+        </section>
+        <section class="section stack">
+          <h2 class="text-title-2">Vazia por filtro</h2>
+          <div class="empty"><p class="text-title-3">Nenhum cliente com "Roberta"</p>
+            <p>Confira a grafia ou busque entre os arquivados.</p><button class="button button-secondary">Limpar a busca</button></div>
+        </section>
+        <section class="section stack">
+          <h2 class="text-title-2">Erro</h2>
+          <div class="notice notice-danger" role="alert"><svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg><div><strong>Não foi possível carregar os clientes.</strong> Código 0f9c41d2.</div></div>
+          <button class="button button-secondary">Tentar de novo</button>
+        </section>
+        <section class="section stack">
+          <h2 class="text-title-2">Sem permissão</h2>
+          <div class="empty"><p class="text-title-3">Você não tem acesso a esta página</p>
+            <p>Peça o acesso a um administrador da empresa.</p><a class="button button-secondary" href="#conteudo">Voltar ao início</a></div>
+        </section>
+      </main>
+    </div>
+    <script src="padroes.js"></script>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1f35b5" />
+    <title>Painel, composição B, ObraFlux</title>
+    <link rel="icon" type="image/svg+xml" href="icone.svg" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="componentes.css" />
+    <link rel="stylesheet" href="ruler.css" />
+    <link rel="stylesheet" href="contas.css" />
+    <link rel="stylesheet" href="painel.css" />
+    <link rel="stylesheet" href="prototipo.css" />
+    <script src="prototipo.js" defer blocking="render"></script>
+  </head>
+  <body>
+    <script src="icones.js"></script>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <aside class="proto on-frame" aria-label="Controles do protótipo">
+      <p>Painel B</p>
+      <a href="painel-a.html">Ver a A</a>
+      <button type="button" popovertarget="situacoes">Situações</button>
+      <div id="situacoes" class="proto-states on-surface" popover>
+        <label class="control"
+          ><span class="field-label">Situação</span>
+          <select class="field" data-state="situacao">
+            <option value="atencao">Três pedem atenção</option>
+            <option value="em-dia">Todas em dia</option>
+            <option value="vazia">Primeira vez</option>
+            <option value="muitas">200 obras</option>
+            <option value="sem-saldo">Sem saldo inicial</option>
+            <option value="carregando">Carregando</option>
+            <option value="erro">Erro</option>
+          </select>
+        </label>
+        <label class="control"
+          ><span class="field-label">Quem está vendo</span>
+          <select class="field" data-state="papel">
+            <option value="dono">Dono ou administrador</option>
+            <option value="gestor">Gestor</option>
+            <option value="campo">Campo</option>
+          </select>
+        </label>
+      </div>
+      <a href="index.html">Telas</a>
+    </aside>
+
+    <div class="app">
+      <header class="app-top on-frame">
+        <a class="brand" href="painel-b.html">ObraFlux</a>
+        <nav class="app-nav" aria-label="Principal" data-when="papel:dono|gestor">
+          <a href="painel-b.html" aria-current="page">Painel</a>
+          <a href="obra.html">Obras</a>
+          <a href="editor-a.html">Orçamentos</a>
+          <a href="#conteudo">Financeiro</a>
+        </nav>
+        <button type="button" class="account-button" popovertarget="conta">
+          Paulo Lima <small>Reformas Horizonte</small>
+        </button>
+        <nav id="conta" popover class="menu on-surface" aria-label="Conta">
+          <a href="#conteudo">Clientes</a>
+          <a href="#conteudo">Profissionais</a>
+          <a href="#conteudo">Pessoas e convites</a>
+          <a href="#conteudo">Dados da empresa</a>
+          <button type="button">Sair</button>
+        </nav>
+      </header>
+
+      <div class="focus-frame on-frame">
+        <h1 id="titulo" class="focus-count">Painel</h1>
+        <section
+          id="foco"
+          class="focus"
+          aria-labelledby="foco-nome"
+          data-when="situacao:atencao|muitas|sem-saldo papel:dono|gestor"
+        >
+          <div class="focus-head">
+            <h2 id="foco-nome" class="text-title-1"></h2>
+            <p id="foco-motivo" class="focus-why"></p>
+          </div>
+          <dl id="foco-margem" class="focus-margin num"></dl>
+          <div id="trena" class="ruler" data-layout="hero" data-level="work" data-progress="0"></div>
+          <!-- a entrega fica embaixo da marca de 100, como na tela da obra -->
+          <div class="focus-foot num">
+            <a id="abrir" class="button" href="obra.html">Abrir obra</a>
+            <p id="foco-medida"></p>
+            <dl>
+              <dt>Entrega</dt>
+              <dd id="foco-entrega"></dd>
+            </dl>
+          </div>
+        </section>
+        <nav
+          class="queue"
+          aria-label="Obras que pedem atenção"
+          data-when="situacao:atencao|muitas|sem-saldo papel:dono|gestor"
+        >
+          <ol id="fila"></ol>
+        </nav>
+      </div>
+
+      <main id="conteudo" class="paper on-surface" tabindex="-1">
+        <div data-when="papel:campo">
+          <div class="empty">
+            <h2 class="text-title-3">O painel não faz parte do seu acesso</h2>
+            <p>Quem está no campo registra a equipe e o progresso em Hoje.</p>
+            <a class="button" href="hoje-a.html">Abrir Hoje</a>
+          </div>
+        </div>
+
+        <div data-when="situacao:carregando papel:dono|gestor">
+          <div class="stack" role="status">
+            <span class="sr-only">Carregando o painel</span>
+            <span class="skeleton is-row"></span>
+            <span class="skeleton is-row"></span>
+            <span class="skeleton is-row"></span>
+          </div>
+        </div>
+
+        <div data-when="situacao:erro papel:dono|gestor">
+          <div class="stack">
+            <div class="notice notice-danger" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg>
+              <div>
+                <strong>Não foi possível carregar o painel.</strong> Confira a conexão e tente de
+                novo. Código 0f9c41d2.
+              </div>
+            </div>
+            <button type="button" class="button button-secondary">Tentar de novo</button>
+          </div>
+        </div>
+
+        <div data-when="situacao:vazia papel:dono|gestor">
+          <div class="empty">
+            <h2 class="text-title-3">Nenhuma obra ainda</h2>
+            <p>Aprove um orçamento ou cadastre uma obra em andamento.</p>
+            <div class="row">
+              <a class="button" href="editor-a.html">Criar orçamento</a>
+              <button type="button" class="button button-secondary">Cadastrar obra</button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="panel-columns"
+          data-when="situacao:atencao|em-dia|muitas|sem-saldo papel:dono|gestor"
+        >
+          <section aria-labelledby="h-em-dia">
+            <h2 id="h-em-dia" class="text-title-2"></h2>
+            <ol id="em-dia" class="calm"></ol>
+          </section>
+          <section id="caixa" class="cash-sheet" aria-labelledby="h-caixa">
+            <h2 id="h-caixa" class="text-title-2">Caixa dos próximos 30 dias</h2>
+            <dl id="conta-caixa" class="statement"></dl>
+            <p id="caixa-saldo">
+              Para ver quanto sobra ou falta,
+              <a href="#conteudo">informe o saldo inicial do caixa</a>.
+            </p>
+            <p id="caixa-fora" class="text-caption num"></p>
+          </section>
+          <section class="panel-dues" aria-labelledby="h-vencidas">
+            <h2 id="h-vencidas" class="text-title-2">Contas vencidas</h2>
+            <div id="vencidas" class="dues"></div>
+          </section>
+        </div>
+      </main>
+
+      <nav class="app-bottom on-frame" aria-label="Principal no celular" data-when="papel:dono|gestor">
+        <a href="painel-b.html" aria-current="page"
+          ><svg class="icon" aria-hidden="true"><use href="#i-painel" /></svg><span>Painel</span></a
+        >
+        <a href="obra.html"
+          ><svg class="icon" aria-hidden="true"><use href="#i-obras" /></svg><span>Obras</span></a
+        >
+        <a href="editor-a.html"
+          ><svg class="icon" aria-hidden="true"><use href="#i-orcamentos" /></svg
+          ><span>Orçamentos</span></a
+        >
+        <a href="#conteudo"
+          ><svg class="icon" aria-hidden="true"><use href="#i-financeiro" /></svg
+          ><span>Financeiro</span></a
+        >
+        <button type="button" popovertarget="conta">
+          <svg class="icon" aria-hidden="true"><use href="#i-mais" /></svg><span>Mais</span>
+        </button>
+      </nav>
+    </div>
+
+    <script src="apoio.js"></script>
+    <script src="painel.js"></script>
+    <script src="painel-b.js"></script>
+    <script src="ruler.js"></script>
+  </body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1f35b5" />
+    <title>Hoje, composição B, ObraFlux</title>
+    <link rel="icon" type="image/svg+xml" href="icone.svg" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="componentes.css" />
+    <link rel="stylesheet" href="ruler.css" />
+    <link rel="stylesheet" href="hoje.css" />
+    <link rel="stylesheet" href="prototipo.css" />
+    <script src="prototipo.js" defer blocking="render"></script>
+  </head>
+  <body>
+    <script src="icones.js"></script>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <aside class="proto on-frame" aria-label="Controles do protótipo">
+      <p>Hoje B</p>
+      <a href="hoje-a.html">Ver a A</a>
+      <button type="button" popovertarget="situacoes">Situações</button>
+      <div id="situacoes" class="proto-states on-surface" popover>
+        <label class="control"
+          ><span class="field-label">Situação</span>
+          <select class="field" data-state="situacao">
+            <option value="normal">Começando o registro</option>
+            <option value="salvo">Dia salvo</option>
+            <option value="sem-internet">Sem internet ao salvar</option>
+            <option value="limite">No limite de 1,5 diária</option>
+            <option value="outra-obra">Já trabalhou em outra obra</option>
+            <option value="sem-equipe">Obra sem equipe</option>
+            <option value="grande">5 etapas e 12 pessoas</option>
+            <option value="pausada">Obra pausada</option>
+            <option value="sem-obra">Nenhuma obra atribuída</option>
+            <option value="carregando">Carregando</option>
+            <option value="erro">Erro ao abrir</option>
+          </select>
+        </label>
+      </div>
+      <a href="index.html">Telas</a>
+    </aside>
+
+    <div class="app">
+      <header class="app-top on-frame">
+        <a class="brand" href="hoje-b.html">ObraFlux</a>
+        <nav class="app-nav" aria-label="Principal">
+          <a href="hoje-b.html" aria-current="page">Hoje</a>
+          <a href="#conteudo">Obras</a>
+        </nav>
+        <button type="button" class="account-button" popovertarget="conta">
+          Sérgio Ramos <small>Reformas Horizonte</small>
+        </button>
+        <nav id="conta" popover class="menu on-surface" aria-label="Conta">
+          <a href="#conteudo">Trocar de empresa</a>
+          <button type="button">Sair</button>
+        </nav>
+      </header>
+
+      <div class="page-head on-frame day-head">
+        <div class="day-title">
+          <h1 class="text-title-1">Hoje</h1>
+          <input
+            class="field"
+            type="date"
+            value="2026-12-29"
+            max="2026-12-29"
+            aria-label="Dia do registro"
+            data-when="situacao:normal|salvo|sem-internet|limite|outra-obra|sem-equipe|grande|pausada"
+          />
+        </div>
+        <label
+          class="control day-work"
+          data-when="situacao:normal|salvo|sem-internet|limite|outra-obra|sem-equipe|grande|pausada"
+          ><span class="field-label">Obra</span>
+          <select class="field">
+            <option>Reforma do apartamento 302</option>
+            <option>Cozinha da Rua Ipê</option>
+          </select>
+        </label>
+      </div>
+
+      <main id="conteudo" class="paper on-surface" tabindex="-1">
+        <div data-when="situacao:carregando">
+          <div class="stack" role="status">
+            <span class="sr-only">Carregando o dia</span>
+            <span class="skeleton is-row"></span>
+            <span class="skeleton is-row"></span>
+            <span class="skeleton is-row"></span>
+          </div>
+        </div>
+        <div data-when="situacao:erro">
+          <div class="stack">
+            <div class="notice notice-danger" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg>
+              <div>
+                <strong>Não foi possível abrir o dia.</strong> Confira a conexão e tente de novo.
+                Código 0f9c41d2.
+              </div>
+            </div>
+            <button type="button" class="button button-secondary">Tentar de novo</button>
+          </div>
+        </div>
+        <div data-when="situacao:sem-obra">
+          <div class="empty">
+            <h2 class="text-title-3">Nenhuma obra para você ainda</h2>
+            <p>Peça a quem cuida das obras para liberar o seu acesso. Ela aparece aqui na hora.</p>
+          </div>
+        </div>
+        <div data-when="situacao:pausada">
+          <div class="empty">
+            <p class="status status-wait">
+              <svg class="icon" aria-hidden="true"><use href="#i-pausa" /></svg>Obra pausada
+            </p>
+            <h2 class="text-title-3">Esta obra não recebe diária enquanto estiver pausada</h2>
+            <p>Se a equipe trabalhou hoje, fale com quem cuida da obra.</p>
+          </div>
+        </div>
+        <div id="falha" class="day-failure" hidden>
+          <div class="notice notice-danger" role="alert">
+            <svg class="icon" aria-hidden="true"><use href="#i-atencao" /></svg>
+            <div>
+              <strong>Sem conexão: o dia não foi salvo.</strong> O que você marcou continua aqui.
+              Quando a internet voltar, salve de novo.
+            </div>
+          </div>
+        </div>
+        <section aria-labelledby="h-etapas" data-when="situacao:normal|salvo|sem-internet|limite|outra-obra|sem-equipe|grande">
+          <h2 id="h-etapas" class="text-title-2">Em que etapa vocês trabalharam?</h2>
+          <div id="etapas" class="day-folds"></div>
+          <button id="adicionar" class="button button-quiet add-button" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-somar" /></svg>Adicionar
+            profissional
+          </button>
+        </section>
+
+        <div class="save-bar" data-when="situacao:normal|salvo|sem-internet|limite|outra-obra|sem-equipe|grande">
+          <p id="resumo" role="status"></p>
+          <button id="salvar" class="button" type="button">Salvar o dia</button>
+        </div>
+      </main>
+
+      <nav class="app-bottom on-frame" aria-label="Principal no celular">
+        <a href="hoje-b.html" aria-current="page"
+          ><svg class="icon" aria-hidden="true"><use href="#i-hoje" /></svg><span>Hoje</span></a
+        >
+        <a href="#conteudo"
+          ><svg class="icon" aria-hidden="true"><use href="#i-obras" /></svg><span>Obras</span></a
+        >
+        <button type="button" popovertarget="conta">
+          <svg class="icon" aria-hidden="true"><use href="#i-mais" /></svg><span>Mais</span>
+        </button>
+      </nav>
+    </div>
+
+    <dialog id="outros" class="dialog on-surface" aria-labelledby="outros-titulo">
+      <form method="dialog" class="stack">
+        <h2 id="outros-titulo" class="text-title-2">Quem mais trabalhou?</h2>
+        <ul id="outros-lista" class="picks"></ul>
+        <p id="outros-vazio" hidden>Todos os profissionais da empresa já estão na lista.</p>
+        <div class="form-actions">
+          <button class="button button-secondary">Voltar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="apoio.js"></script>
+    <script src="hoje.js"></script>
+    <script src="hoje-b.js"></script>
+    <script src="ruler.js"></script>
+    <script src="ruler-input.js"></script>
+  </body>
+</html>

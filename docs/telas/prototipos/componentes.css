@@ -1,0 +1,1111 @@
+/*
+ * Componentes e padrões (T061 a T066). Só tokens.
+ * A interface de verdade importa este arquivo (frontend/src/styles/app.css): é a fonte única.
+ */
+
+/* esqueleto do app: moldura azul, título na moldura e folha branca */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-frame);
+}
+
+.app-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--topbar-height);
+  /* a marca fica no prumo do título, e a conta, no da margem direita */
+  padding-inline: var(--space-6);
+  background: var(--color-frame);
+  color: var(--color-on-frame);
+}
+
+.app-top .brand {
+  margin-left: 0;
+}
+
+.app-nav {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.app-nav a,
+.app-bottom a,
+.app-bottom button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-on-frame-muted);
+  font: inherit;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-nav a {
+  padding: 0 14px;
+}
+
+.app-nav a[aria-current],
+.app-bottom a[aria-current] {
+  background: var(--color-frame-selected);
+  color: var(--color-on-frame);
+  font-weight: 650;
+}
+
+.account-button {
+  display: grid;
+  align-content: center;
+  justify-items: end;
+  min-height: var(--target-min);
+  margin: 0 calc(-1 * var(--space-2)) 0 auto;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-on-frame);
+  font: inherit;
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+  text-align: right;
+  cursor: pointer;
+}
+
+.account-button small {
+  color: var(--color-on-frame-muted);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.app-bottom {
+  display: none;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  /* a mesma largura da folha: o que fica à direita não passa do fim dos dados */
+  max-width: calc(var(--content-width) + 2 * var(--space-6));
+  padding: var(--space-5) var(--space-6);
+  color: var(--color-on-frame);
+}
+
+.page-head h1 {
+  overflow-wrap: anywhere;
+}
+
+.page-head p {
+  color: var(--color-on-frame-muted);
+}
+
+/* o que recebe o foco não para atrás da barra inferior (WCAG 2.4.11) */
+@media (max-width: 47.99rem) {
+  html:has(.app-bottom) {
+    scroll-padding-bottom: calc(var(--bottombar-height) + var(--space-5));
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .app-top {
+    padding-inline: var(--space-4);
+  }
+
+  .app-nav {
+    display: none;
+  }
+
+  .app-bottom {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    min-height: var(--bottombar-height);
+    padding: var(--space-1) var(--space-2) max(var(--space-1), env(safe-area-inset-bottom));
+    background: var(--color-frame);
+  }
+
+  .app-bottom a,
+  .app-bottom button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+
+  .page-head {
+    padding: var(--space-4);
+  }
+}
+
+/* blocos */
+.stack {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.stack > * {
+  max-width: 100%;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.section + .section {
+  margin-top: var(--space-7);
+}
+
+/* formulário: uma coluna */
+.form {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 32rem;
+}
+
+.form fieldset {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.form legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+}
+
+.control {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.control .field {
+  width: 100%;
+}
+
+textarea.field {
+  min-height: calc(var(--target-min) * 2);
+  resize: vertical;
+}
+
+.field[aria-invalid='true'] {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-danger);
+}
+
+.field:disabled {
+  border-color: var(--color-divider);
+  background: var(--color-disabled-background);
+  color: var(--color-disabled-text);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  overflow-wrap: anywhere; /* cita e-mail e nome que alguém escreveu */
+}
+
+.field-error {
+  display: flex;
+  align-items: start;
+  gap: var(--space-1);
+  color: var(--color-danger);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.affix {
+  display: flex;
+  align-items: stretch;
+}
+
+.affix > span {
+  display: grid;
+  place-content: center;
+  padding-inline: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-right: 0;
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  background: var(--color-band);
+}
+
+.affix > .field {
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+/* a unidade depois do número, como em "25,00 %" */
+.affix.is-after > span {
+  border: var(--border-width) solid var(--color-border);
+  border-left: 0;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.affix.is-after > .field {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+}
+
+.check input {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  accent-color: var(--color-action);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 47.99rem) {
+  .form-actions {
+    display: grid;
+    width: 100%;
+  }
+
+  /* formulário longo: a ação fica ao alcance do polegar */
+  .form-actions.is-fixed {
+    position: sticky;
+    bottom: var(--bottombar-height);
+    padding-block: var(--space-3);
+    background: var(--color-surface);
+  }
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-action);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.button-quiet {
+  --button-background: transparent;
+  --button-text: var(--color-action);
+  --button-hover: var(--color-row-hover);
+  --button-pressed: var(--color-selected);
+}
+
+/* aviso */
+.notice {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-band);
+}
+
+.notice > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* o aviso que responde a uma ação chega de cima; o texto dele já nasce legível */
+.notice:is([role='status'], [role='alert']) {
+  transition: transform var(--dur-toast) var(--ease-out);
+}
+
+@starting-style {
+  .notice:is([role='status'], [role='alert']) {
+    transform: translateY(calc(-1 * var(--space-2)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice:is([role='status'], [role='alert']) {
+    transition: none;
+  }
+}
+
+.notice-danger {
+  background: var(--color-danger-soft);
+}
+
+.notice-danger .icon {
+  color: var(--color-danger);
+}
+
+.notice-success {
+  background: var(--color-success-soft);
+}
+
+.notice-success .icon {
+  color: var(--color-success);
+}
+
+/* situação: ícone e palavra, sem etiqueta colorida */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 600;
+}
+
+.status-ok {
+  color: var(--color-success);
+}
+
+.status-wait {
+  color: var(--color-text-muted);
+}
+
+.status-danger {
+  color: var(--color-danger);
+}
+
+/*
+ * Escolha de uma entre poucas opções, todas à vista. A marca desliza até a escolhida; as opções têm
+ * a mesma largura, então basta saber qual é a posição dela.
+ */
+.choice {
+  --choice-count: 2;
+  --choice-at: 0;
+  --choice-mark: var(--color-action);
+  --choice-mark-text: var(--color-on-action);
+  --choice-text: var(--color-text);
+  --choice-edge: var(--color-border);
+
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 var(--border-width) var(--choice-edge);
+}
+
+.on-frame .choice {
+  --choice-mark: var(--color-on-frame);
+  --choice-mark-text: var(--color-action);
+  --choice-text: var(--color-on-frame);
+  --choice-edge: var(--color-on-frame-line);
+}
+
+.choice.has-3 {
+  --choice-count: 3;
+}
+
+.choice.has-4 {
+  --choice-count: 4;
+}
+
+.choice:has(label:nth-of-type(2) :checked) {
+  --choice-at: 1;
+}
+
+.choice:has(label:nth-of-type(3) :checked) {
+  --choice-at: 2;
+}
+
+.choice:has(label:nth-of-type(4) :checked) {
+  --choice-at: 3;
+}
+
+.choice::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / var(--choice-count));
+  border-radius: inherit;
+  background: var(--choice-mark);
+  transform: translateX(calc(var(--choice-at) * 100%));
+  transition: transform var(--dur-small) var(--ease-out);
+}
+
+.choice label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-control);
+  color: var(--choice-text);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.choice label:has(:checked) {
+  color: var(--choice-mark-text);
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.choice label:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--focus-color, var(--color-focus));
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice::before {
+    transition: none;
+  }
+}
+
+/* em alto contraste o fundo some: a escolhida ganha contorno */
+@media (forced-colors: active) {
+  .choice label:has(:checked) {
+    outline: var(--focus-width) solid Highlight;
+    outline-offset: -4px;
+  }
+}
+
+/* o valor que a edição acabou de mudar acende e se apaga devagar; o número nunca conta sozinho */
+.is-fresh {
+  border-radius: 4px;
+  animation: fresh var(--dur-fresh) var(--ease-out);
+}
+
+@keyframes fresh {
+  from {
+    background-color: var(--fresh-color);
+    box-shadow: 0 0 0 4px var(--fresh-color);
+  }
+}
+
+/* lista */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.list {
+  width: 100%;
+  border-top: var(--border-width) solid var(--color-divider);
+}
+
+.list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.list-main {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 47.99rem) {
+  .list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: var(--measure);
+  padding-block: var(--space-5);
+}
+
+.skeleton {
+  display: block;
+  justify-self: stretch;
+  width: 100%;
+  height: var(--space-5);
+  border-radius: var(--radius-control);
+  background: var(--color-band);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  width: 100%;
+  border-bottom: var(--border-width) solid var(--color-divider);
+}
+
+.tabs a {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding-inline: var(--space-3);
+  border-bottom: 3px solid transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a[aria-current] {
+  border-color: var(--color-action);
+  color: var(--color-text);
+}
+
+/* detalhe: pares de nome e valor */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+.facts dd {
+  overflow-wrap: anywhere;
+}
+
+/* menu: popover nativo */
+.menu {
+  position: fixed;
+  inset: var(--topbar-height) var(--space-4) auto auto;
+  width: min(18rem, calc(100vw - 2 * var(--space-4)));
+  margin: 0;
+  padding: var(--float-padding);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-float);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  transform: scale(0.96);
+  /* nasce do botão que o abriu, no canto de cima à direita */
+  transform-origin: top right;
+  transition:
+    opacity var(--dur-menu-exit) var(--ease-out),
+    transform var(--dur-menu-exit) var(--ease-out),
+    overlay var(--dur-menu-exit) allow-discrete,
+    display var(--dur-menu-exit) allow-discrete;
+}
+
+.menu:popover-open {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--dur-menu);
+}
+
+@starting-style {
+  .menu:popover-open {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.menu.is-bottom {
+  inset: auto var(--space-4) calc(var(--bottombar-height) + var(--space-2)) auto;
+  transform-origin: bottom right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .menu:popover-open {
+    transform: none;
+  }
+
+  @starting-style {
+    .menu:popover-open {
+      transform: none;
+    }
+  }
+}
+
+.menu a,
+.menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.menu [aria-current] {
+  background: var(--color-selected);
+  font-weight: 650;
+}
+
+.menu-title {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu a:hover,
+  .menu button:hover {
+    background: var(--color-row-hover);
+  }
+}
+
+/* diálogo: uma decisão; no celular, sobe de baixo */
+.dialog {
+  width: min(28rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: var(--space-5);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-float);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  overscroll-behavior: contain;
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity var(--dur-exit) var(--ease-out),
+    transform var(--dur-exit) var(--ease-out),
+    overlay var(--dur-exit) allow-discrete,
+    display var(--dur-exit) allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--dur-dialog);
+}
+
+/* o fundo escurece junto com o diálogo: são uma coisa só */
+.dialog::backdrop {
+  background: transparent;
+  transition:
+    background-color var(--dur-exit) var(--ease-out),
+    overlay var(--dur-exit) allow-discrete,
+    display var(--dur-exit) allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  background: var(--color-scrim);
+  transition-duration: var(--dur-dialog);
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  .dialog[open]::backdrop {
+    background: transparent;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    transform: translateY(100%);
+    transition-timing-function: var(--ease-drawer);
+  }
+
+  .dialog[open] {
+    transform: none;
+    transition-duration: var(--dur-panel);
+  }
+
+  @starting-style {
+    .dialog[open] {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* sem deslocamento nem escala: só a transparência */
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .dialog[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .dialog[open] {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * Painel lateral: edita uma coisa sem tirar da vista a lista de onde ela veio. No computador entra
+ * pela direita e a lista continua clicável; no celular sobe de baixo e ocupa a tela.
+ */
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 3;
+  width: min(26rem, 100vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-left: var(--border-width) solid transparent;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-float);
+  transform: translateX(100%);
+  transition:
+    transform var(--dur-exit) var(--ease-drawer),
+    overlay var(--dur-exit) allow-discrete,
+    display var(--dur-exit) allow-discrete;
+}
+
+.drawer[open] {
+  transform: none;
+  transition-duration: var(--dur-panel);
+}
+
+@starting-style {
+  .drawer[open] {
+    transform: translateX(100%);
+  }
+}
+
+.drawer::backdrop {
+  background: var(--color-scrim);
+}
+
+@media (max-width: 61.99rem) {
+  .drawer {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100dvh - var(--space-5));
+    padding: var(--space-5) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    transform: translateY(100%);
+  }
+
+  @starting-style {
+    .drawer[open] {
+      transform: translateY(100%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer[open] {
+    transform: none;
+    transition: none;
+  }
+
+  @starting-style {
+    .drawer[open] {
+      transform: none;
+    }
+  }
+}
+
+.item-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.item-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.item-head > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.item-head .icon-button {
+  flex: none;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon-button:active {
+  background: var(--color-selected);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover {
+    background: var(--color-row-hover);
+    color: var(--color-danger);
+  }
+}
+
+/* aviso que passa: diz o que acabou de acontecer e, quando dá, desfaz */
+.toast {
+  position: fixed;
+  /* a tela que tem uma barra fixa embaixo diz de que altura o aviso parte */
+  inset: auto auto var(--toast-bottom, var(--space-5)) 50%;
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-4));
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-float);
+  background: var(--color-text);
+  color: var(--color-on-frame);
+  box-shadow: var(--shadow-float);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  transform: translate(-50%, calc(100% + var(--space-5)));
+  transition:
+    transform var(--dur-exit) var(--ease-out),
+    overlay var(--dur-exit) allow-discrete,
+    display var(--dur-exit) allow-discrete;
+}
+
+.toast:popover-open {
+  display: flex;
+  transform: translate(-50%, 0);
+  transition-duration: var(--dur-toast);
+}
+
+@starting-style {
+  .toast:popover-open {
+    transform: translate(-50%, calc(100% + var(--space-5)));
+  }
+}
+
+.toast .link-button {
+  --focus-color: var(--color-on-frame);
+
+  flex: none;
+  color: inherit;
+}
+
+@media (max-width: 47.99rem) {
+  .toast {
+    bottom: calc(var(--bottombar-height) + var(--toast-bottom, var(--space-3)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast:popover-open {
+    transform: translate(-50%, 0);
+    transition: none;
+  }
+}
+
+/* telas sem conta aberta: entrar, cadastrar, convite */
+.auth {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-5);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--space-7) var(--space-4);
+  background: var(--color-frame);
+}
+
+.auth .brand {
+  justify-self: center;
+  margin-left: 0;
+}
+
+.auth-sheet {
+  display: grid;
+  gap: var(--space-5);
+  width: min(28rem, 100%);
+  padding: var(--space-6);
+  border-radius: var(--radius-sheet);
+  background: var(--color-surface);
+}
+
+@media (max-width: 47.99rem) {
+  .auth {
+    padding-block: var(--space-5);
+  }
+
+  .auth-sheet {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+/* só na página de navegação: a barra inferior desenhada em qualquer largura */
+.sample-bar {
+  width: min(24rem, 100%);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.app-bottom.is-sample {
+  position: static;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-frame);
+}
+
+.app-bottom.is-sample a {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* os seis atalhos entre protótipos só cabem em telas largas; o menu ao lado leva todos */
+@media (max-width: 63.99rem) {
+  .app-nav.is-wide-only {
+    display: none;
+  }
+}
+
+.skeleton.is-row {
+  height: calc(var(--space-8) + var(--space-5));
+}
+
+/* resposta rápida não pisca "Carregando": o aviso só aparece se a espera passar de um instante */
+.loading {
+  animation: loading var(--dur-menu) var(--ease-out) var(--dur-panel) backwards;
+}
+
+@keyframes loading {
+  from {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/*
+ * Abertura, uma vez por visita: a trena da marca é puxada. A classe está no documento e sai quando
+ * ela para (frontend/src/app/opening.ts).
+ */
+.is-opening .brand::after {
+  animation: brand-tape var(--dur-tape) var(--ease-out) backwards;
+}
+
+@keyframes brand-tape {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* a folha de entrar é a mesma que vira a do app */
+.auth-sheet {
+  view-transition-name: folha;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-opening .brand::after {
+    animation: none;
+  }
+}

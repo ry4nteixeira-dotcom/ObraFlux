@@ -1,0 +1,45 @@
+@import '../../../../docs/telas/prototipos/hoje.css';
+
+/* o dia e a obra, na moldura */
+.day-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3) var(--space-5);
+}
+
+.day-controls .control:has(select) {
+  width: 22rem;
+}
+
+.day-controls .field {
+  width: 100%;
+}
+
+.page-head .day-work-name {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--color-on-frame);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* diária que não se mexe daqui: o número e o porquê */
+.crew-fixed {
+  display: grid;
+  justify-items: end;
+  max-width: 9rem;
+  text-align: right;
+}
+
+.crew-fixed .text-caption {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 47.99rem) {
+  .day-controls,
+  .day-controls .control:has(select) {
+    width: 100%;
+  }
+}

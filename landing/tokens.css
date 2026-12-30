@@ -1,0 +1,144 @@
+/*
+ * Tokens do ObraFlux para os protótipos da Fase 1 (T056).
+ * Terceira direção, de 29/12/2026: moldura azul, folha branca e a Régua desenhada como trena.
+ * Aprovada em 30/12/2026 (T059). Os valores estão em docs/DESIGN_SYSTEM.md e docs/MOTION_GUIDELINES.md.
+ */
+:root {
+  /* Cores base (DESIGN_SYSTEM §3) */
+  --color-azul: #1f35b5;
+  --color-trena: #ffc72c;
+  --color-tinta: #161c33;
+  --color-tinta-suave: #545c74;
+  --color-branco: #ffffff;
+  --color-cimento: #f0f2f6;
+  --color-linha: #dde1ea;
+  --color-contorno: #78819a;
+  --color-verde: #0a7549;
+  --color-vermelho: #c62d1a;
+
+  /* Moldura: barra de cima, lateral e cabeçalho da obra */
+  --color-frame: var(--color-azul);
+  --color-on-frame: var(--color-branco);
+  --color-on-frame-muted: #cdd4fb;
+  --color-on-frame-line: #97a2ea;
+  --color-frame-hover: #3145bb;
+  --color-frame-selected: #3e51bf;
+
+  /* Folha: onde ficam os dados */
+  --color-surface: var(--color-branco);
+  --color-band: var(--color-cimento);
+  --color-divider: var(--color-linha);
+  --color-border: var(--color-contorno);
+  --color-text: var(--color-tinta);
+  --color-text-muted: var(--color-tinta-suave);
+  --color-row-hover: #f5f7fc;
+  --color-selected: #e8ecfb;
+
+  /* Ação e estados */
+  --color-action: var(--color-azul);
+  --color-on-action: var(--color-branco);
+  --color-action-hover: #182a93;
+  --color-action-pressed: #122077;
+  --color-focus: var(--color-azul);
+  --color-success: var(--color-verde);
+  --color-success-soft: #e2f3ea;
+  --color-danger: var(--color-vermelho);
+  --color-on-danger: var(--color-branco);
+  --color-danger-hover: #a82413;
+  --color-danger-pressed: #8c1d0e;
+  --color-danger-soft: #fdeae6;
+  --color-disabled-background: #e6e9f0;
+  --color-disabled-text: #5b6378;
+  --color-scrim: rgb(22 28 51 / 0.5);
+
+  /* Régua: amarelo é só o que foi medido; custo é risco de lápis */
+  --color-tape: var(--color-trena);
+  --color-tape-edge: #b87f00;
+  --color-on-tape: var(--color-tinta);
+  --color-chalk: #828ba5;
+  --color-steel: #7c869f;
+  --color-cost: var(--color-tinta);
+  --color-revenue: var(--color-azul);
+
+  /* Fonte (DESIGN_SYSTEM §4): uma família, duas larguras */
+  --font-family: 'Archivo', system-ui, sans-serif;
+  --width-narrow: 80%;
+  --width-tape: 72%;
+  --text-display-size: 2.75rem;
+  --text-display-line: 3rem;
+  --text-title-1-size: 2.5rem;
+  --text-title-1-line: 2.75rem;
+  --text-title-2-size: 1.5rem;
+  --text-title-2-line: 1.75rem;
+  --text-title-3-size: 1.0625rem;
+  --text-title-3-line: 1.5rem;
+  --text-figure-1-size: 2.125rem;
+  --text-figure-1-line: 2.375rem;
+  --text-figure-2-size: 1.375rem;
+  --text-figure-2-line: 1.75rem;
+  --text-body-size: 1rem;
+  --text-body-line: 1.5rem;
+  --text-ui-size: 0.9375rem;
+  --text-ui-line: 1.25rem;
+  --text-caption-size: 0.875rem;
+  --text-caption-line: 1.25rem;
+  --measure: 70ch;
+
+  /* Espaço (DESIGN_SYSTEM §5) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Forma */
+  --radius-control: 8px;
+  --radius-float: 15px; /* controle (8) + folga (6) + borda (1): cantos concêntricos */
+  --radius-sheet: 24px;
+  --float-padding: 6px;
+  --target-min: 44px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+  --border-width: 1px;
+  --shadow-float:
+    0 0 0 1px rgb(22 28 51 / 0.08), 0 2px 4px -1px rgb(22 28 51 / 0.12),
+    0 14px 32px -8px rgb(22 28 51 / 0.32);
+  --icon-size: 20px;
+  --icon-stroke: 2px;
+  --content-width: 72rem;
+  --topbar-height: 64px;
+  --sidebar-width: 232px;
+  --sidebar-collapsed: 72px;
+  --bottombar-height: 60px;
+
+  /* Movimento (MOTION_GUIDELINES §2) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-hover: 120ms;
+  --dur-press: 140ms;
+  --dur-small: 160ms;
+  --dur-menu: 200ms;
+  --dur-panel: 280ms;
+  --dur-dialog: 240ms;
+  --dur-toast: 220ms;
+  --dur-exit: 180ms;
+  --dur-menu-exit: 150ms;
+  --dur-screen: 260ms; /* a folha vai do lugar antigo ao novo, na troca de tela */
+  --dur-tape-row: 560ms; /* puxar a trena: na linha e, maior, na obra inteira */
+  --dur-tape: 800ms;
+  --dur-fresh: 900ms; /* o realce do valor que acabou de mudar se apaga */
+  --dur-rare: 600ms;
+}
+
+/* no celular o título da página encolhe; o resto do texto não */
+@media (max-width: 47.99rem) {
+  :root {
+    --text-title-1-size: 2rem;
+    --text-title-1-line: 2.125rem;
+    --topbar-height: 56px;
+  }
+}
