@@ -13,6 +13,13 @@
   box-sizing: border-box;
 }
 
+/* o que aparece quando a página é puxada além do fim é a moldura, como no topo e no rodapé */
+html {
+  background: var(--color-frame);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   --side: max(var(--space-4), (100% - 68rem) / 2);
   margin: 0;
@@ -67,7 +74,9 @@ img {
 section,
 header,
 footer {
-  padding-inline: var(--side);
+  /* com o celular deitado, a cor vai até a borda e o conteúdo foge do recorte */
+  padding-inline: max(var(--side), env(safe-area-inset-left))
+    max(var(--side), env(safe-area-inset-right));
 }
 
 .frame {
@@ -85,7 +94,28 @@ a:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-block: var(--space-4);
+  padding-block: max(var(--space-4), env(safe-area-inset-top)) var(--space-4);
+}
+
+/* toque: sem o clarão cinza do navegador (há :active), sem espera e sem selecionar o botão */
+a {
+  touch-action: manipulation;
+}
+
+.button,
+.link,
+.path a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button,
+.path a {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.link:active {
+  opacity: 0.7;
 }
 
 /* o mesmo nome do produto, com a trena embaixo */
@@ -132,7 +162,7 @@ a:focus-visible {
     box-shadow var(--dur-hover) var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .button:hover {
     box-shadow: var(--shadow-float);
   }
@@ -166,6 +196,7 @@ a:focus-visible {
 
 .hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   overflow: hidden;
   padding-block: var(--space-5) var(--space-7);
@@ -184,36 +215,93 @@ a:focus-visible {
   line-height: var(--text-title-3-line);
 }
 
-/* três camadas: a obra ao fundo, a escala da trena e, na frente, a margem e a tela */
+/* sinais de confiança: fatos do produto, não depoimentos */
+.trust {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-on-frame-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+.trust li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trust svg {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: var(--color-on-frame);
+  stroke-width: var(--icon-stroke);
+}
+
+/* o mapa da página: as quatro paradas da obra numa linha com traços, como a trena */
+.path ol {
+  display: grid;
+  /* quatro lado a lado; com o texto ampliado, quebram em vez de sair da tela */
+  grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background:
+    linear-gradient(var(--color-on-frame-line), var(--color-on-frame-line))
+      top / 100% 2px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        var(--color-on-frame-line) 0 1px,
+        transparent 1px 8px
+      )
+      top / 100% var(--space-2) no-repeat;
+}
+
+.path a {
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--space-7);
+  padding-bottom: var(--space-2);
+  border-left: 2px solid var(--color-on-frame);
+  padding-left: var(--space-2);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .path a:hover {
+    background-color: var(--color-frame-hover);
+  }
+}
+
+.path a:active {
+  background-color: var(--color-frame-selected);
+}
+
+/* três camadas: a maquete da obra ao fundo, a escala da trena e, na frente, a margem e a tela */
 .stage {
   position: relative;
   min-width: 0;
-  padding-block: var(--space-6) var(--space-3);
 }
 
 .layer-back,
 .layer-scale {
-  position: absolute;
   pointer-events: none;
 }
 
-.layer-back {
-  inset: 0;
-  opacity: 0.25;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      var(--color-on-frame-line) 0 1px,
-      transparent 1px 64px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      var(--color-on-frame-line) 0 1px,
-      transparent 1px 64px
-    );
+.layer-back .model {
+  width: 100%;
 }
 
 .layer-scale {
+  display: none;
+  position: absolute;
   inset: 0 0 auto;
   height: var(--space-5);
   border-bottom: 2px solid var(--color-on-frame-line);
@@ -232,16 +320,18 @@ a:focus-visible {
       bottom / 100% 40% no-repeat;
 }
 
+/* a margem e a tela entram por cima da parte de baixo da maquete */
 .layer-front {
   position: relative;
   display: grid;
   gap: var(--space-3);
+  margin-top: -10%;
 }
 
 /* a promessa do título em número, antes da tela que a explica */
 .margin {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
   gap: var(--space-2) var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-float);
@@ -294,6 +384,88 @@ a:focus-visible {
   border-radius: var(--radius-control);
 }
 
+/*
+ * A abertura. Uma onda só: a promessa primeiro, o resto junto dela, a trena por último.
+ * É CSS para começar no primeiro desenho, sem esconder o que já apareceu. O botão vem cedo,
+ * e a maquete (a maior imagem) só cresce, sem sumir.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero :is(h1, .lead, .actions, .trust, .path) {
+    animation: rise var(--dur-tape-row) var(--ease-out) backwards;
+  }
+
+  .hero h1 {
+    --rise: var(--space-4);
+    animation-duration: var(--dur-rare);
+  }
+
+  .hero .lead {
+    animation-delay: 60ms;
+  }
+
+  .hero .actions {
+    animation-delay: 100ms;
+  }
+
+  .hero .trust {
+    animation-delay: 160ms;
+  }
+
+  .hero .path {
+    animation-delay: 220ms;
+  }
+
+  .hero .model {
+    animation: settle var(--dur-tape) var(--ease-out) backwards;
+  }
+
+  .hero .margin {
+    --rise: var(--space-6);
+    animation: rise var(--dur-rare) var(--ease-out) 200ms backwards;
+  }
+
+  .hero .frame-shot {
+    animation: pull var(--dur-tape) var(--ease-out) 320ms backwards;
+  }
+
+  .layer-scale {
+    animation: appear var(--dur-rare) var(--ease-out) 200ms backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, var(--space-2)));
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(var(--space-5)) scale(0.96);
+  }
+}
+
+@keyframes pull {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* celular deitado: texto e maquete lado a lado, em vez de uma maquete maior que a tela */
+@media (orientation: landscape) and (min-width: 40rem) and (max-height: 32rem) {
+  .hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .hero h1 {
     font-size: var(--text-title-1-size);
@@ -305,14 +477,38 @@ a:focus-visible {
   .proof {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: var(--space-7);
-    align-items: center;
+    align-items: start;
+  }
+
+  /* a parede acompanha a leitura das contas, ao lado */
+  .wall {
+    position: sticky;
+    top: var(--space-7);
   }
 
   .hero {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: var(--space-7);
     align-items: center;
-    padding-block: var(--space-7) var(--space-8);
+    padding-block: var(--space-4) var(--space-8);
+  }
+
+  .stage {
+    margin-right: calc(var(--space-6) * -1);
+  }
+
+  .layer-scale {
+    display: block;
+  }
+
+  .layer-back .model {
+    width: 90%;
+    margin-inline: auto;
+  }
+
+  .layer-front {
+    margin-inline: 0 var(--space-6);
+    margin-top: -2%;
   }
 
   .hero h1 {
@@ -334,11 +530,13 @@ a:focus-visible {
 
 .sheet {
   padding-block: var(--space-8);
+  overflow: hidden;
 }
 
 .steps {
   display: grid;
   gap: var(--space-8);
+  margin: 0;
   padding: var(--space-7) 0 0;
   list-style: none;
 }
@@ -346,14 +544,22 @@ a:focus-visible {
 .steps li {
   display: grid;
   gap: var(--space-5);
-  align-content: start;
+  align-items: center;
+  scroll-margin-top: var(--space-5);
 }
 
-.steps li > div {
+.words {
   display: grid;
   align-content: start;
-  gap: var(--space-2);
-  order: -1;
+  gap: var(--space-3);
+}
+
+.words h3 {
+  font-stretch: var(--width-narrow);
+  font-size: var(--text-title-2-size);
+  line-height: var(--text-title-2-line);
+  font-weight: 750;
+  text-wrap: balance;
 }
 
 .steps p,
@@ -362,10 +568,70 @@ a:focus-visible {
   color: var(--color-text-muted);
 }
 
+/* cada passo é uma cena: o chão de cimento, a tela do produto e a peça da obra */
+.scene {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  padding: var(--space-5) var(--space-4) calc(var(--space-8) * 1.75);
+  border-radius: var(--radius-sheet);
+  background: var(--color-band);
+}
+
+.drift-phone {
+  width: min(16rem, 80%);
+}
+
 .phone {
-  width: min(18rem, 100%);
-  justify-self: center;
+  width: 100%;
   border: 1px solid var(--color-divider);
+}
+
+.drift-prop {
+  position: absolute;
+  right: calc(var(--space-2) * -1);
+  bottom: 0;
+  width: min(15rem, 56%);
+}
+
+.prop {
+  width: 100%;
+}
+
+/* a partir do tablet e do celular deitado, texto e cena lado a lado */
+@media (min-width: 48rem) {
+  .steps li {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-8);
+  }
+
+  /* nos passos pares a cena vem primeiro e continua com a mesma largura */
+  .steps li:nth-child(even) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .steps li:nth-child(even) .words {
+    order: 2;
+  }
+
+  .words h3 {
+    font-size: var(--text-title-1-size);
+    line-height: var(--text-title-1-line);
+  }
+
+  .scene {
+    padding: var(--space-7) var(--space-6);
+  }
+
+  .drift-phone {
+    width: min(17rem, 56%);
+  }
+
+  .drift-prop {
+    right: var(--space-3);
+    bottom: var(--space-5);
+    width: min(19rem, 46%);
+  }
 }
 
 .band {
@@ -373,12 +639,117 @@ a:focus-visible {
   gap: var(--space-4);
   padding-block: var(--space-8);
   background: var(--color-band);
+  scroll-margin-top: 0;
 }
 
 .proof {
   display: grid;
   gap: var(--space-6);
   margin-top: var(--space-4);
+}
+
+.wall {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+/* a foto da parede fica até o 3D desenhar o primeiro quadro, e volta se ele falhar */
+.wall-view {
+  position: relative;
+  aspect-ratio: 1120 / 880;
+  /* sem isto, um conteúdo alto alarga a caixa para manter a proporção */
+  min-width: 0;
+  min-height: 0;
+}
+
+.wall-view img,
+.wall-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wall-view canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wall-view.is-live canvas {
+  opacity: 1;
+}
+
+.wall-view.is-live img {
+  opacity: 0;
+}
+
+.wall figcaption {
+  display: grid;
+  gap: var(--space-2);
+  font-weight: 650;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+  font-weight: 400;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend li::before {
+  content: "";
+  width: var(--space-5);
+  height: var(--space-3);
+  border: 1px solid var(--color-steel);
+}
+
+.key-done::before {
+  background: var(--color-steel);
+}
+
+.legend .key-ahead::before {
+  border-color: var(--color-danger);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-danger-soft) 0 3px,
+    var(--color-danger) 3px 5px
+  );
+}
+
+.account {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.decide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  line-height: var(--text-caption-line);
+}
+
+/* sobre a folha clara, o botão é o azul cheio */
+.button-solid {
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 /* a etapa que pede atenção, desenhada como no produto */
@@ -489,7 +860,6 @@ a:focus-visible {
 }
 
 .note {
-  margin-top: var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--text-caption-size);
   line-height: var(--text-caption-line);
@@ -497,9 +867,31 @@ a:focus-visible {
 
 .close {
   display: grid;
+  gap: var(--space-6);
+  align-items: center;
+  padding-block: var(--space-8);
+  overflow: hidden;
+}
+
+.close-text {
+  display: grid;
   gap: var(--space-5);
   justify-items: start;
-  padding-block: var(--space-8);
+}
+
+.next {
+  width: 100%;
+}
+
+@media (min-width: 56rem) {
+  .close {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .close h2 {
+    font-size: var(--text-display-size);
+    line-height: var(--text-display-line);
+  }
 }
 
 .foot {
@@ -508,17 +900,4 @@ a:focus-visible {
   color: var(--color-on-frame-muted);
   font-size: var(--text-caption-size);
   line-height: var(--text-caption-line);
-}
-
-@media (min-width: 56rem) {
-  .steps {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-6);
-  }
-
-  .steps li {
-    grid-template-rows: subgrid;
-    grid-row: span 2;
-  }
-
 }

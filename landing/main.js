@@ -1,18 +1,22 @@
 /*
  * Movimento em três níveis, pela importância do que aparece:
- *   forte: a promessa, a margem, a trena e o aviso;
+ *   forte: a margem, a trena e a peça da obra (a abertura é CSS, em style.css);
  *   médio: títulos de seção, telas do produto e o convite final;
  *   leve: textos de apoio, cabeçalho e rodapé.
  * Sem script ou com movimento reduzido, tudo já está no lugar. Nenhum número faz contagem.
  */
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
-const STRONG = { duration: 0.9, ease: "expo.out" };
-const MEDIUM = { duration: 0.6, ease: "power3.out" };
-const LIGHT = { duration: 0.4, ease: "power2.out" };
+// as durações e a curva são as dos tokens; "power4.out" é a mesma curva de --ease-out
+const seconds = (token) =>
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue(token)) / 1000;
+const STRONG = { duration: seconds("--dur-tape"), ease: "power4.out" };
+const MEDIUM = { duration: seconds("--dur-rare"), ease: "power4.out" };
+const LIGHT = { duration: seconds("--dur-panel"), ease: "power4.out" };
 
 const media = gsap.matchMedia();
 
+// A abertura não está aqui: ela é CSS (style.css), começa no primeiro desenho e não espera script.
 media.add("(prefers-reduced-motion: no-preference)", () => {
   // Cada entrada acontece uma vez e devolve o elemento sem estilo sobrando.
   const enter = (targets, from, level, trigger) =>
@@ -24,60 +28,53 @@ media.add("(prefers-reduced-motion: no-preference)", () => {
       scrollTrigger: trigger && { trigger, start: "top 85%", once: true },
     });
 
-  // Abertura: só se o script chegou cedo, para não esconder o que já foi lido.
-  if (performance.now() < 2000) {
-    const title = SplitText.create("#titulo", { type: "lines", mask: "lines" });
-
-    gsap
-      .timeline({ defaults: { opacity: 0, clearProps: "all" } })
-      .from(".top > *", { y: -8, ...LIGHT })
-      .from(
-        title.lines,
-        { yPercent: 110, stagger: 0.1, ...STRONG, onComplete: () => title.revert() },
-        0.05,
-      )
-      .from(".hero .lead", { y: 12, ...LIGHT }, 0.35)
-      .from(".hero .actions", { y: 12, ...LIGHT }, 0.45)
-      .from(".layer-back, .layer-scale", { ...MEDIUM }, 0.2)
-      .from(".margin", { y: 48, scale: 0.94, ...STRONG }, 0.3)
-      .from(".margin-value", { y: 24, ...STRONG }, 0.45)
-      .from(
-        ".frame-shot",
-        { opacity: 1, clipPath: "inset(0% 100% 0% 0%)", ...STRONG },
-        0.55,
-      );
-  }
-
   for (const heading of gsap.utils.toArray("main section:not(.hero) h2")) {
     enter(heading, { y: 32 }, MEDIUM, heading);
   }
 
   for (const step of gsap.utils.toArray(".steps li")) {
     enter(step.querySelectorAll("h3, p"), { y: 12, stagger: 0.08 }, LIGHT, step);
-    const phone = step.querySelector(".phone");
-    enter(phone, { y: 56, scale: 0.95 }, { ...MEDIUM, duration: 0.8 }, phone);
+    const scene = step.querySelector(".scene");
+    enter(step.querySelector(".phone"), { y: 56, scale: 0.95 }, { ...MEDIUM, duration: 0.8 }, scene);
+    // a peça da obra é colocada no chão, depois da tela
+    enter(step.querySelector(".prop"), { y: -40, delay: 0.25 }, STRONG, scene);
   }
 
   enter(".band > p", { y: 12 }, LIGHT, ".band > p");
 
   // A trena mede o serviço, o custo passa na frente, e só então vem o aviso.
-  gsap
-    .timeline({
-      defaults: { clearProps: "all" },
-      scrollTrigger: { trigger: ".proof", start: "top 75%", once: true },
-    })
-    .from(".stage-tape", { opacity: 0, y: 40, ...MEDIUM })
-    .from(".track-done", { clipPath: "inset(0% 100% 0% 0%)", ...STRONG }, "-=0.2")
-    .from(".track-cost", { clipPath: "inset(0% 100% 0% 0%)", ...STRONG }, "-=0.4")
-    .from(".spent", { opacity: 0, y: 8, ...LIGHT }, "-=0.5")
-    .from(".warning", { opacity: 0, scale: 0.9, ...MEDIUM, ease: "back.out(2)" });
+  // Os tempos são os da parede (parede-obra.js): a fita anda junto com os blocos.
+  const pulled = { clipPath: "inset(0% 100% 0% 0%)", ease: "power4.out" };
+  const tape = gsap
+    .timeline({ paused: true, defaults: { clearProps: "all" } })
+    .from(".track-done", { ...pulled, duration: 1.2 }, 0.1)
+    .from(".track-cost", { ...pulled, duration: 1 }, 1.3)
+    .from(".spent", { opacity: 0, y: 8, ...LIGHT }, 1.7)
+    .from(".warning", { opacity: 0, scale: 0.96, ...MEDIUM }, 2.3);
+
+  enter(".stage-tape", { y: 32 }, MEDIUM, ".proof");
+
+  // Lado a lado, quem puxa a fita é a parede. Sem 3D, ou no celular, a própria rolagem.
+  const wall = document.querySelector(".wall-view");
+  const beside = window.matchMedia("(min-width: 1024px)").matches;
+  const pull = () => tape.play();
+  wall.addEventListener("wall:build", () => beside && pull(), { once: true });
+  ScrollTrigger.create({
+    trigger: ".stage-tape",
+    start: "top 75%",
+    once: true,
+    onEnter: () => (beside && wall.classList.contains("is-live")) || pull(),
+  });
+  // se a parede não chegar a montar, a trena não fica escondida
+  ScrollTrigger.create({ trigger: ".stage-tape", start: "top 30%", once: true, onEnter: pull });
 
   // A conta se monta linha a linha; a margem chega mais forte.
   enter(".sum > div:not(.result)", { x: -16, stagger: 0.12 }, LIGHT, ".sum");
   enter(".sum .result", { y: 24, scale: 0.94 }, STRONG, ".sum .result");
-  enter(".note", {}, LIGHT, ".note");
+  enter(".note, .decide", {}, LIGHT, ".note");
 
-  enter(".close p", { y: 24, scale: 0.94 }, MEDIUM, ".close");
+  enter(".close p, .close .trust", { y: 24, scale: 0.94 }, MEDIUM, ".close");
+  enter(".next", { y: 40, scale: 0.96 }, STRONG, ".close");
   gsap.from(".foot p", {
     opacity: 0,
     ...LIGHT,
@@ -85,25 +82,50 @@ media.add("(prefers-reduced-motion: no-preference)", () => {
   });
 });
 
-// Profundidade: só no computador, com mouse.
+/*
+ * Profundidade ligada à rolagem, só na abertura e nos três passos.
+ * Cada número é quanto a camada se desloca; no celular, a metade.
+ */
 media.add(
-  "(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
-  () => {
-    const depths = [
-      [".layer-back", 32],
-      [".layer-scale", 16],
-      [".layer-front", 6],
+  {
+    wide: "(min-width: 1024px)",
+    narrow: "(max-width: 1023.98px)",
+    motion: "(prefers-reduced-motion: no-preference)",
+  },
+  ({ conditions }) => {
+    if (!conditions.motion) return;
+    const scale = conditions.wide ? 1 : 0.5;
+
+    // a abertura já está na tela: parte do lugar desenhado e se afasta com a rolagem
+    const hero = [
+      [".layer-back", 64],
+      [".layer-scale", 32],
+      [".layer-front", 12],
     ];
-    for (const [layer, depth] of depths) {
+    for (const [layer, depth] of hero) {
       gsap.fromTo(
         layer,
-        { y: depth },
+        { y: 0 },
         {
-          y: -depth,
+          y: depth * scale,
           ease: "none",
-          scrollTrigger: { trigger: ".stage", scrub: true },
+          scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
         },
       );
+    }
+
+    // em cada passo, a peça da obra passa na frente da tela
+    for (const step of gsap.utils.toArray(".scene")) {
+      for (const [layer, depth] of [
+        [".drift-phone", 32],
+        [".drift-prop", -56],
+      ]) {
+        gsap.fromTo(
+          step.querySelector(layer),
+          { y: depth * scale },
+          { y: -depth * scale, ease: "none", scrollTrigger: { trigger: step, scrub: true } },
+        );
+      }
     }
   },
 );

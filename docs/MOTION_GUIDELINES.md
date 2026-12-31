@@ -77,33 +77,44 @@ A tela seguinte é baixada antes, com o navegador parado, para a folha deslizar 
 
 ### Onde
 
-Somente na **landing**: no hero e em, no máximo, mais uma seção que explique o produto. Nunca no app logado nem na proposta pública, onde se lê e se decide sobre dinheiro.
+Somente na **landing**: no hero e em, no máximo, mais uma seção que explique o produto (hoje, a dos três passos). Nunca no app logado nem na proposta pública, onde se lê e se decide sobre dinheiro.
 
 ### Conceito
 
 A profundidade deve contar algo: a obra em camadas, do orçamento ao resultado.
 
-| Camada | Conteúdo | Deslocamento total |
-|---|---|---:|
-| Fundo | Textura ou foto da obra | 64 px |
-| Meio | Escala da Régua | 32 px |
-| Frente | Tela real do produto | 12 px |
-| Texto e botão | — | **0 px** |
+| Seção | Camada | Conteúdo | Deslocamento no computador |
+|---|---|---|---:|
+| Abertura | Fundo | Maquete 3D da obra | 64 px |
+| Abertura | Meio | Escala da Régua (só no computador) | 32 px |
+| Abertura | Frente | Margem e tela real do produto | 12 px |
+| Passos | Tela | Tela real do produto | 32 px |
+| Passos | Peça | Peça 3D da obra, na frente da tela | 56 px, no sentido contrário |
+| Todas | Texto e botão | — | **0 px** |
+
+No celular, a metade (pedido de 31/12/2026).
+
+### Parede em blocos
+
+Na seção das contas, a alvenaria em 100 blocos se monta uma vez, quando aparece: 40 assentados, 32 em hachura vermelha e os riscos do que falta. Não é ligada à rolagem. O three.js (`landing/parede.js`) só é baixado perto da hora e só desenha durante a montagem. Com movimento reduzido, sem WebGL, sem script, em aparelho que não acompanha ou se a pessoa já estiver olhando quando o 3D ficar pronto, fica a imagem parada, gerada da mesma cena (`docs/landing/`).
 
 ### Limites
 
-- Até 3 camadas em movimento, só no eixo vertical, só `transform`.
+- Até 3 camadas por seção, só no eixo vertical, só `transform`.
 - Texto e chamadas não se movem e nunca ficam sobre área de contraste variável.
 - Sem sequestro de rolagem, sem rolagem suave por JavaScript, sem seção presa.
 - Implementação: GSAP com ScrollTrigger, servido pela própria landing (`landing/vendor/`), liberado em 30/12/2026 só para ela. Sem script, a página fica estática e completa.
 - Deslocamento reservado no layout, para CLS zero.
 - Entradas, uma vez, em três níveis (pedido de 30/12/2026): forte na promessa, na margem, na trena e no aviso; médio em títulos de seção, telas e convite final; leve em textos, cabeçalho e rodapé. Na landing, o texto também entra em movimento. Saem com movimento reduzido. Nenhum número faz contagem.
-- Three.js também está liberado na landing, ainda sem uso.
+- A abertura da landing é CSS (31/12/2026): começa no primeiro desenho da página, sem esperar script e sem esconder o que já apareceu. O botão surge nos primeiros 100 ms; a maquete só cresce, sem sumir. Uma entrada por bloco: a margem não entra de novo dentro do próprio cartão.
+- Nas contas, a trena e a parede contam a mesma coisa. No computador, lado a lado, a fita anda junto com os blocos; no celular, cada uma entra quando é vista.
+- Sem quique: a curva é `--ease-out` e as durações são as dos tokens.
+- Three.js também está liberado na landing: a parede em blocos (31/12/2026). As imagens 3D são geradas antes, em `docs/landing/`.
 
 ### Celular e movimento reduzido
 
-- O efeito só liga com `(min-width: 1024px)`, `(pointer: fine)` e `(prefers-reduced-motion: no-preference)`. O padrão é estático, então falhar significa ficar sem efeito.
-- Camadas de fundo podem ser omitidas no celular. O LCP nunca é uma camada animada.
+- O efeito só liga com `(prefers-reduced-motion: no-preference)`. O padrão é estático, então falhar significa ficar sem efeito.
+- No celular, a escala de fundo sai e o deslocamento cai pela metade.
 
 ## 5. Movimento reduzido no app
 

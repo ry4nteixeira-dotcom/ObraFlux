@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>ObraFlux: a margem de cada obra antes do fim</title>
     <meta
       name="description"
@@ -21,8 +21,8 @@
     <link rel="stylesheet" href="style.css" />
     <script src="vendor/gsap.min.js" defer></script>
     <script src="vendor/ScrollTrigger.min.js" defer></script>
-    <script src="vendor/SplitText.min.js" defer></script>
     <script src="main.js" defer></script>
+    <script src="parede.js" type="module"></script>
   </head>
   <body>
     <header class="frame top">
@@ -44,10 +44,40 @@
             >
             <a class="link" href="#caminho">Ver como funciona</a>
           </p>
+          <ul class="trust">
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>O cliente aceita sem criar conta</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Quem está no campo não vê valores</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Verificação em duas etapas</li>
+          </ul>
+          <nav class="path" aria-label="O caminho da obra nesta página">
+            <ol>
+              <li><a href="#preco">Preço</a></li>
+              <li><a href="#aceite">Aceite</a></li>
+              <li><a href="#obra">Obra</a></li>
+              <li><a href="#margem">Margem</a></li>
+            </ol>
+          </nav>
         </div>
         <div class="stage">
-          <div class="layer layer-back" aria-hidden="true"></div>
           <div class="layer layer-scale" aria-hidden="true"></div>
+          <div class="layer layer-back" aria-hidden="true">
+            <picture>
+              <source
+                media="(max-width: 40rem)"
+                srcset="img/maquete-celular.webp"
+                width="720"
+                height="520"
+              />
+              <img
+                class="model"
+                src="img/maquete.webp"
+                width="1440"
+                height="1040"
+                fetchpriority="high"
+                alt=""
+              />
+            </picture>
+          </div>
           <div class="layer layer-front">
             <dl class="margin">
               <div>
@@ -84,33 +114,32 @@
       <section class="sheet" id="caminho" aria-labelledby="h-caminho">
         <h2 id="h-caminho">Do primeiro preço à última conta</h2>
         <ol class="steps">
-          <li>
-            <img
-              class="shot phone"
-              src="img/orcamento.webp"
-              width="780"
-              height="1520"
-              loading="lazy"
-              alt="Orçamento no celular: total de R$ 8.200,00, custo, lucro previsto e a margem, que se ajusta arrastando."
-            />
-            <div>
+          <li id="preco">
+            <div class="words">
               <h3>Monte o preço sabendo o que sobra</h3>
               <p>
                 Lance material e mão de obra por etapa. A margem e o total mudam
                 enquanto você digita.
               </p>
             </div>
+            <div class="scene">
+              <div class="drift drift-phone">
+                <img
+                  class="shot phone"
+                  src="img/orcamento.webp"
+                  width="780"
+                  height="1520"
+                  loading="lazy"
+                  alt="Orçamento no celular: total de R$ 8.200,00, custo, lucro previsto e a margem, que se ajusta arrastando."
+                />
+              </div>
+              <div class="drift drift-prop" aria-hidden="true">
+                <img class="prop" src="img/material.webp" width="640" height="520" loading="lazy" alt="" />
+              </div>
+            </div>
           </li>
-          <li>
-            <img
-              class="shot phone"
-              src="img/proposta.webp"
-              width="780"
-              height="1520"
-              loading="lazy"
-              alt="Proposta como o cliente vê, aceita com o nome dele, sem nenhum custo à mostra."
-            />
-            <div>
+          <li id="aceite">
+            <div class="words">
               <h3>O cliente aceita pelo link</h3>
               <p>
                 Ele não precisa de conta. Vê o preço e o que está incluído,
@@ -118,78 +147,156 @@
                 digital certificada.
               </p>
             </div>
+            <div class="scene">
+              <div class="drift drift-phone">
+                <img
+                  class="shot phone"
+                  src="img/proposta.webp"
+                  width="780"
+                  height="1520"
+                  loading="lazy"
+                  alt="Proposta como o cliente vê, aceita com o nome dele, sem nenhum custo à mostra."
+                />
+              </div>
+              <div class="drift drift-prop" aria-hidden="true">
+                <img class="prop" src="img/porta.webp" width="640" height="640" loading="lazy" alt="" />
+              </div>
+            </div>
           </li>
-          <li>
-            <img
-              class="shot phone"
-              src="img/hoje.webp"
-              width="780"
-              height="1520"
-              loading="lazy"
-              alt="Tela do dia no celular: a etapa marcada em 40% e quem trabalhou nela."
-            />
-            <div>
+          <li id="obra">
+            <div class="words">
               <h3>A equipe registra o dia na obra</h3>
               <p>
                 Quem trabalhou e até onde a etapa chegou, em poucos toques. Quem
                 está no campo não vê nenhum valor.
               </p>
             </div>
+            <div class="scene">
+              <div class="drift drift-phone">
+                <img
+                  class="shot phone"
+                  src="img/hoje.webp"
+                  width="780"
+                  height="1520"
+                  loading="lazy"
+                  alt="Tela do dia no celular: a etapa marcada em 40% e quem trabalhou nela."
+                />
+              </div>
+              <div class="drift drift-prop" aria-hidden="true">
+                <img class="prop" src="img/dia.webp" width="640" height="520" loading="lazy" alt="" />
+              </div>
+            </div>
           </li>
         </ol>
       </section>
 
-      <section class="band" aria-labelledby="h-conta">
+      <section class="band" id="margem" aria-labelledby="h-conta">
         <h2 id="h-conta">E a conta aparece antes de a obra acabar</h2>
         <p>
           Cada pagamento e cada diária entram na obra certa. Quando o custo
           corre na frente do serviço, a etapa avisa.
         </p>
         <div class="proof">
-          <figure class="stage-tape">
-            <figcaption>
-              <strong>Alvenaria</strong>
-              <span>40% do serviço feito</span>
-            </figcaption>
-            <div class="track" aria-hidden="true">
-              <span class="track-cost"></span>
-              <span class="track-done"></span>
-              <span class="track-ticks"></span>
+          <figure class="wall">
+            <div class="wall-view">
+              <picture>
+                <source
+                  media="(max-width: 40rem)"
+                  srcset="img/parede-celular.webp"
+                  width="560"
+                  height="440"
+                />
+                <img
+                  src="img/parede.webp"
+                  width="1120"
+                  height="880"
+                  loading="lazy"
+                  alt="Parede de cem blocos: 40 assentados, 32 em hachura vermelha e 28 apenas riscados."
+                />
+              </picture>
+              <canvas aria-hidden="true"></canvas>
             </div>
-            <p class="spent">
-              <strong>72%</strong> do custo previsto da etapa já comprometido
-            </p>
-            <p class="warning">Atenção: custo 32 pontos à frente do progresso</p>
+            <figcaption>
+              <p>A alvenaria em 100 blocos, um para cada 1%</p>
+              <ul class="legend">
+                <li class="key-done">40 de serviço feito</li>
+                <li class="key-ahead">32 de custo à frente</li>
+                <li class="key-left">28 que faltam</li>
+              </ul>
+            </figcaption>
           </figure>
-          <div>
-        <dl class="sum">
-          <div>
-            <dt>Contratado</dt>
-            <dd>R$ 8.200,00</dd>
-          </div>
-          <div class="minus">
-            <dt>Custo previsto</dt>
-            <dd>R$ 6.200,00</dd>
-          </div>
-          <div class="result">
-            <dt>Margem projetada</dt>
-            <dd>24,39%</dd>
-          </div>
-        </dl>
-        <p class="note">
-          Exemplo com os números da obra que aparece nas telas.
-        </p>
+          <div class="account">
+            <figure class="stage-tape">
+              <figcaption>
+                <strong>Alvenaria</strong>
+                <span>40% do serviço feito</span>
+              </figcaption>
+              <div class="track" aria-hidden="true">
+                <span class="track-cost"></span>
+                <span class="track-done"></span>
+                <span class="track-ticks"></span>
+              </div>
+              <p class="spent">
+                <strong>72%</strong> do custo previsto da etapa já comprometido
+              </p>
+              <p class="warning">Atenção: custo 32 pontos à frente do progresso</p>
+            </figure>
+            <dl class="sum">
+              <div>
+                <dt>Contratado</dt>
+                <dd>R$ 8.200,00</dd>
+              </div>
+              <div class="minus">
+                <dt>Custo previsto</dt>
+                <dd>R$ 6.200,00</dd>
+              </div>
+              <div class="result">
+                <dt>Margem projetada</dt>
+                <dd>24,39%</dd>
+              </div>
+            </dl>
+            <p class="note">
+              Exemplo com os números da obra que aparece nas telas.
+            </p>
+            <p class="decide">
+              <a class="button button-solid" href="https://obraflux.onrender.com/cadastrar"
+                >Criar conta</a
+              >
+              <span>Cada empresa vê só os próprios dados.</span>
+            </p>
           </div>
         </div>
       </section>
 
       <section class="frame close" aria-labelledby="h-fim">
-        <h2 id="h-fim">Comece pela próxima obra</h2>
-        <p>
-          <a class="button" href="https://obraflux.onrender.com/cadastrar"
-            >Criar conta</a
-          >
-        </p>
+        <div class="close-text">
+          <h2 id="h-fim">Comece pela próxima obra</h2>
+          <p>
+            <a class="button" href="https://obraflux.onrender.com/cadastrar"
+              >Criar conta</a
+            >
+          </p>
+          <ul class="trust">
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>O cliente aceita sem criar conta</li>
+            <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Verificação em duas etapas</li>
+          </ul>
+        </div>
+        <picture>
+          <source
+            media="(max-width: 40rem)"
+            srcset="img/fundacao-celular.webp"
+            width="560"
+            height="400"
+          />
+          <img
+            class="next"
+            src="img/fundacao.webp"
+            width="1120"
+            height="800"
+            loading="lazy"
+            alt=""
+          />
+        </picture>
       </section>
     </main>
 
