@@ -387,7 +387,7 @@ a {
 /*
  * A abertura. Uma onda só: a promessa primeiro, o resto junto dela, a trena por último.
  * É CSS para começar no primeiro desenho, sem esconder o que já apareceu. O botão vem cedo,
- * e a maquete (a maior imagem) só cresce, sem sumir.
+ * e a maquete (a maior imagem) espera um instante para ser montada (topo.js).
  */
 @media (prefers-reduced-motion: no-preference) {
   .hero :is(h1, .lead, .actions, .trust, .path) {
@@ -415,10 +415,6 @@ a {
     animation-delay: 220ms;
   }
 
-  .hero .model {
-    animation: settle var(--dur-tape) var(--ease-out) backwards;
-  }
-
   .hero .margin {
     --rise: var(--space-6);
     animation: rise var(--dur-rare) var(--ease-out) 200ms backwards;
@@ -440,12 +436,6 @@ a {
   }
 }
 
-@keyframes settle {
-  from {
-    transform: translateY(var(--space-5)) scale(0.96);
-  }
-}
-
 @keyframes pull {
   from {
     clip-path: inset(0 100% 0 0);
@@ -453,6 +443,54 @@ a {
 }
 
 @keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * A maquete do topo: com script e movimento, a imagem espera até 2,2 s pelo 3D que a monta.
+ * Se ele não vier, ela aparece sozinha.
+ */
+.layer-back {
+  position: relative;
+}
+
+.layer-back canvas {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+  /* a sombra no chão se apaga na borda, como na imagem pronta, sem recorte */
+  mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+
+.layer-back.is-building canvas {
+  opacity: 1;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hero .model {
+    animation: hold 1ms linear 2.2s backwards;
+  }
+
+  .layer-back:is(.is-still, .is-built) .model {
+    animation: none;
+  }
+
+  .layer-back.is-building .model {
+    opacity: 0;
+  }
+
+  .layer-back.is-built .model {
+    transition: opacity 500ms var(--ease-out);
+  }
+}
+
+@keyframes hold {
   from {
     opacity: 0;
   }

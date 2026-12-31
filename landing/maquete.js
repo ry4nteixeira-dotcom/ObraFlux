@@ -78,7 +78,8 @@ export function tapeTexture(units) {
     g.fillStyle = COLOR.ink;
     for (let i = 0; i < 20; i++) {
       const x = (i * size) / 20;
-      const height = i % 10 === 0 ? size * 0.75 : i % 5 === 0 ? size * 0.55 : size * 0.3;
+      const height =
+        i % 10 === 0 ? size * 0.75 : i % 5 === 0 ? size * 0.55 : size * 0.3;
       g.fillRect(x, 0, i % 10 === 0 ? 8 : 4, height);
     }
   });
@@ -88,11 +89,22 @@ export function tapeTexture(units) {
 }
 
 export function material(color, options = {}) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, ...options });
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.92,
+    metalness: 0,
+    ...options,
+  });
 }
 
 export function blockGeometry(width = BLOCK.w) {
-  return new THREE.RoundedBoxGeometry(width - BLOCK.gap, BLOCK.h - BLOCK.gap, BLOCK.d, 2, 0.035);
+  return new THREE.RoundedBoxGeometry(
+    width - BLOCK.gap,
+    BLOCK.h - BLOCK.gap,
+    BLOCK.d,
+    2,
+    0.035,
+  );
 }
 
 export function box(w, h, d, mat, x = 0, y = 0, z = 0) {
@@ -103,7 +115,10 @@ export function box(w, h, d, mat, x = 0, y = 0, z = 0) {
 }
 
 export function rounded(w, h, d, radius, mat, x = 0, y = 0, z = 0) {
-  const mesh = new THREE.Mesh(new THREE.RoundedBoxGeometry(w, h, d, 3, radius), mat);
+  const mesh = new THREE.Mesh(
+    new THREE.RoundedBoxGeometry(w, h, d, 3, radius),
+    mat,
+  );
   mesh.position.set(x, y, z);
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
@@ -124,7 +139,11 @@ export function isoCamera(azimuth = 45, elevation = 32) {
 
 /** Enquadra a caixa dada (centro e cantos) na proporção do desenho. */
 export function frame(camera, min, max, aspect, margin = 1.04) {
-  const center = new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
+  const center = new THREE.Vector3(
+    (min[0] + max[0]) / 2,
+    (min[1] + max[1]) / 2,
+    (min[2] + max[2]) / 2,
+  );
   camera.position.copy(center).addScaledVector(camera.userData.direction, 60);
   camera.lookAt(center);
   camera.updateMatrixWorld();
@@ -148,6 +167,41 @@ export function frame(camera, min, max, aspect, margin = 1.04) {
   else halfW = halfH * aspect;
   const cx = (left + right) / 2;
   const cy = (top + bottom) / 2;
-  Object.assign(camera, { left: cx - halfW, right: cx + halfW, top: cy + halfH, bottom: cy - halfH });
+  Object.assign(camera, {
+    left: cx - halfW,
+    right: cx + halfW,
+    top: cy + halfH,
+    bottom: cy - halfH,
+  });
   camera.updateProjectionMatrix();
 }
+
+const LAY = 0.42;
+const pose = new THREE.Object3D();
+
+/**
+ * Assenta blocos um a um. Cada item diz onde fica (`at`), o giro e quando começa (`start`, em s):
+ * o bloco aparece acima do lugar, um pouco atrás na fiada, desce e cede de leve ao encostar.
+ */
+export function lay(mesh, items, t) {
+  items.forEach(({ at, turn = 0, start }, i) => {
+    const local = Math.min(1, Math.max(0, (t - start) / LAY));
+    const travel = Math.min(1, local / 0.72);
+    const left = (1 - travel) ** 3;
+    const press =
+      local > 0.72 ? Math.sin(((local - 0.72) / 0.28) * Math.PI) : 0;
+    pose.position.set(
+      at[0] - left * 0.35 * Math.cos(turn),
+      at[1] + left * 1.1,
+      at[2] + left * 0.35 * Math.sin(turn),
+    );
+    pose.rotation.set(0, turn, left * 0.12);
+    pose.scale.set(1 + press * 0.025, 1 - press * 0.1, 1);
+    if (local === 0) pose.scale.setScalar(0);
+    pose.updateMatrix();
+    mesh.setMatrixAt(i, pose.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+}
+
+export const LAY_TIME = LAY;

@@ -16,7 +16,7 @@ if (view && !still.matches && "IntersectionObserver" in window && canDraw()) {
       near.disconnect();
       start().catch(() => view.classList.remove("is-live"));
     },
-    { rootMargin: "600px" },
+    { rootMargin: "1200px" },
   );
   near.observe(view);
 }
@@ -28,7 +28,11 @@ async function start() {
     import("./parede-obra.js"),
   ]);
   const canvas = view.querySelector("canvas");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+  });
   const touch = window.matchMedia("(pointer: coarse)").matches;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
@@ -54,7 +58,14 @@ async function start() {
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.radius = 4;
   sun.shadow.normalBias = 0.02;
-  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 50 });
+  Object.assign(sun.shadow.camera, {
+    left: -10,
+    right: 10,
+    top: 10,
+    bottom: -10,
+    near: 1,
+    far: 50,
+  });
   scene.add(sun, sun.target);
 
   const { box, azimuth, elevation } = wall.view;
@@ -80,13 +91,15 @@ async function start() {
   resize();
   view.classList.add("is-live");
 
-  canvas.addEventListener("webglcontextlost", () => view.classList.remove("is-live"));
+  canvas.addEventListener("webglcontextlost", () =>
+    view.classList.remove("is-live"),
+  );
 
   const seen = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return;
       seen.disconnect();
-      view.dispatchEvent(new Event("wall:build"));
+      view.dispatchEvent(new CustomEvent("wall:build", { detail: wall.times }));
       let from;
       let last;
       let slow = 0;

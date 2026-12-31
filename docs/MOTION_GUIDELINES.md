@@ -96,7 +96,7 @@ No celular, a metade (pedido de 31/12/2026).
 
 ### Parede em blocos
 
-Na seção das contas, a alvenaria em 100 blocos se monta uma vez, quando aparece: 40 assentados, 32 em hachura vermelha e os riscos do que falta. Não é ligada à rolagem. O three.js (`landing/parede.js`) só é baixado perto da hora e só desenha durante a montagem. Com movimento reduzido, sem WebGL, sem script, em aparelho que não acompanha ou se a pessoa já estiver olhando quando o 3D ficar pronto, fica a imagem parada, gerada da mesma cena (`docs/landing/`).
+Na seção das contas, a alvenaria em 100 blocos se monta uma vez, quando aparece: 40 assentados, 32 em hachura vermelha e os riscos do que falta. Não é ligada à rolagem. O three.js (`landing/parede.js`) só é baixado perto da hora e só desenha durante a montagem. Os blocos são assentados um a um (31/12/2026): os primeiros devagar, depois o ritmo aperta, e a trena anda nos mesmos tempos. Com movimento reduzido, sem WebGL, sem script, em aparelho que não acompanha ou se a pessoa já estiver olhando quando o 3D ficar pronto, fica a imagem parada, gerada da mesma cena (`docs/landing/`).
 
 ### Limites
 
@@ -106,7 +106,7 @@ Na seção das contas, a alvenaria em 100 blocos se monta uma vez, quando aparec
 - Implementação: GSAP com ScrollTrigger, servido pela própria landing (`landing/vendor/`), liberado em 30/12/2026 só para ela. Sem script, a página fica estática e completa.
 - Deslocamento reservado no layout, para CLS zero.
 - Entradas, uma vez, em três níveis (pedido de 30/12/2026): forte na promessa, na margem, na trena e no aviso; médio em títulos de seção, telas e convite final; leve em textos, cabeçalho e rodapé. Na landing, o texto também entra em movimento. Saem com movimento reduzido. Nenhum número faz contagem.
-- A abertura da landing é CSS (31/12/2026): começa no primeiro desenho da página, sem esperar script e sem esconder o que já apareceu. O botão surge nos primeiros 100 ms; a maquete só cresce, sem sumir. Uma entrada por bloco: a margem não entra de novo dentro do próprio cartão.
+- A abertura da landing é CSS (31/12/2026): começa no primeiro desenho da página, sem esperar script e sem esconder o que já apareceu. O botão surge nos primeiros 100 ms; a maquete é montada fiada por fiada (`landing/topo.js`, 31/12/2026) e termina na imagem pronta; a imagem espera o 3D por no máximo 2,2 s e aparece sozinha sem WebGL, com movimento reduzido ou sem script. Uma entrada por bloco: a margem não entra de novo dentro do próprio cartão.
 - Nas contas, a trena e a parede contam a mesma coisa. No computador, lado a lado, a fita anda junto com os blocos; no celular, cada uma entra quando é vista.
 - Sem quique: a curva é `--ease-out` e as durações são as dos tokens.
 - Three.js também está liberado na landing: a parede em blocos (31/12/2026). As imagens 3D são geradas antes, em `docs/landing/`.

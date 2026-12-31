@@ -8,7 +8,7 @@ só é preciso rodar ao mudar a maquete ou a versão do three.js.
 | `three.entry.js` | `landing/vendor/three.min.js`, só com o que a landing usa (three.js r188, MIT) |
 | `cenas.js` e `render.mjs` | as imagens 3D em `landing/img/` |
 
-As peças comuns (`landing/maquete.js` e `landing/parede-obra.js`) servem às imagens e à parede animada.
+As peças comuns (`landing/maquete.js`, `landing/apartamento.js` e `landing/parede-obra.js`) servem às imagens, à montagem do topo e à parede animada.
 
 ```bash
 # numa pasta temporária, fora do repositório
